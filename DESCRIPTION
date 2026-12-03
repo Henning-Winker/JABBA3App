@@ -1,3 +1,12 @@
-git rm -r --cached .Rproj.user
-git add .
-git status
+Package: JABBA3App
+Title: Shiny App for the JABBA3 Surplus Production Model
+Version: 0.1.0
+Type: Shiny
+Imports:
+    JABBA3,
+    shiny,
+    shinydashboard,
+    ggplot2,
+    patchwork
+Remotes:
+    Henning-Winker/JABBA3
