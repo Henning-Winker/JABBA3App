@@ -5,7 +5,8 @@ app_sidebar <- function() {
     width = 280,
     sidebarMenu(
       id = "step",
-      menuItem("1  Setup *", tabName = "setup", selected = TRUE),
+      menuItem("Start here", tabName = "guide", icon = icon("book-open"), selected = TRUE),
+      menuItem("1  Setup *", tabName = "setup"),
       menuItem("2  Explore data", tabName = "explore"),
       menuItem("3  Priors *", tabName = "priors"),
       menuItem("4  Model settings *", tabName = "model"),
@@ -60,10 +61,15 @@ app_body <- function() {
       details.tip > div { margin-top:6px; max-width:520px; font-size:13px; font-weight:400; color:#22404f;
                  background:#eef6fb; border:1px solid #9cc3dc; border-radius:3px; padding:8px 10px; }
       details.adv > summary { font-size:17px; font-weight:600; cursor:pointer; }
+      .guide h2 { font-size: 20px; margin-top: 22px; }
+      .guide table { border-collapse: collapse; margin: 8px 0; }
+      .guide th, .guide td { border: 1px solid #d8dee2; padding: 4px 8px; font-size: 13px; vertical-align: top; }
+      .guide code { color: #22404f; background: #f3f6f8; }
     "))),
     div(style = "display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:14px; margin-bottom:6px;",
         uiOutput("run_selector"), uiOutput("status_pill")),
     tabItems(
+      tabItem("guide", guide_ui()),
       tabItem("setup", setup_ui()),
       tabItem("explore", explore_ui()),
       tabItem("priors", priors_ui()),

@@ -1,0 +1,12 @@
+pandoc: 3.1.3
+pkgdown: 2.0.7
+pkgdown_sha: ~
+articles:
+  jabba3app-00-how-it-works: jabba3app-00-how-it-works.html
+  jabba3app-01-install: jabba3app-01-install.html
+  jabba3app-02-user-guide: jabba3app-02-user-guide.html
+last_built: 2026-12-03T14:38Z
+urls:
+  reference: https://henning-winker.github.io/JABBA3App/reference
+  article: https://henning-winker.github.io/JABBA3App/articles
+
