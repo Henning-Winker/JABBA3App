@@ -1,0 +1,39 @@
+url: https://henning-winker.github.io/JABBA3App/
+
+template:
+  bootstrap: 5
+  bootswatch: flatly
+
+navbar:
+  structure:
+    left: [intro, guide, articles, reference, news]
+    right: [search, github]
+  components:
+    guide:
+      text: How the app works
+      href: articles/jabba3app-00-how-it-works.html
+    articles:
+      text: Guides
+      menu:
+      - text: How the app works
+        href: articles/jabba3app-00-how-it-works.html
+      - text: Install and start the app
+        href: articles/jabba3app-01-install.html
+      - text: "User guide: the app's bigeye run in a script"
+        href: articles/jabba3app-02-user-guide.html
+      - text: -------
+      - text: JABBA3 user guide
+        href: https://henning-winker.github.io/JABBA3/
+
+articles:
+- title: Guides
+  contents:
+  - jabba3app-00-how-it-works
+  - jabba3app-01-install
+  - jabba3app-02-user-guide
+
+reference:
+- title: App
+  contents:
+  - run_app
+  - jabba3app_templates

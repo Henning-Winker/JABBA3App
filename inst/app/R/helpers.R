@@ -9,6 +9,14 @@ num_or_na <- function(x) {
 
 # ---- data ------------------------------------------------------------------
 
+# Path of a template file: the app's templates/ folder (the working directory
+# when the app runs), else the installed copy
+template_path <- function(f) {
+  p <- c(file.path("templates", f), system.file("app", "templates", f, package = "JABBA3App"))
+  p <- p[nzchar(p) & file.exists(p)]
+  if (length(p)) p[1] else stop("Template not found: ", f)
+}
+
 # Example data: Atlantic bigeye tuna (ICCAT), shipped with JABBA3, as a long table
 # with one record per row: year, type (Catch or Index), series, value, se.
 example_long <- function() {

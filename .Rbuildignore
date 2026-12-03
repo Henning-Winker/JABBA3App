@@ -1,0 +1,10 @@
+^.*\.Rproj$
+^README\.Rmd$
+^\.Rproj\.user$
+^\.github$
+^dev$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^LICENSE\.md$
+^jabba3app-.*\.(Rmd|html)$

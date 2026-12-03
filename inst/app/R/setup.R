@@ -109,7 +109,7 @@ setup_server <- function(input, output, session, rv, r) {
 
   dl_file <- function(id, f) {
     output[[id]] <- downloadHandler(filename = function() f,
-      content = function(file) file.copy(file.path("templates", f), file))
+      content = function(file) file.copy(template_path(f), file))
   }
   dl_file("dl_data_template", "JABBA3_data_template.csv")
   dl_file("dl_data_example", "JABBA3_example_data_bigeye.csv")

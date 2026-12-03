@@ -1,7 +1,6 @@
-# JABBA3 Shiny app: entry point.
-# Shiny loads every file in the R/ folder automatically before this file runs,
-# so the functions defined there are available here.
-# To start the app: open this file in RStudio and click "Run App".
+# JABBA3 Shiny app: entry point. Start it with JABBA3App::run_app().
+# Shiny loads every file in the R/ folder next to this file before it runs,
+# so the functions defined there (one file per step) are available here.
 
 library(shiny)
 library(shinydashboard)
@@ -28,6 +27,7 @@ server <- function(input, output, session) {
   # r holds the reactive objects (data object, priors, model, snapshot, ...) used by several steps
   r <- make_reactives(input, rv)
 
+  guide_server(input, output, session, rv, r)
   setup_server(input, output, session, rv, r)
   explore_server(input, output, session, rv, r)
   priors_server(input, output, session, rv, r)
