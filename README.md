@@ -1,22 +1,35 @@
 # JABBA3 Shiny app
 
-A step-by-step Shiny app for the JABBA3 Bayesian surplus production model (Henning Winker, github.com/Henning-Winker/JABBA3).
+A step-by-step Shiny app for the JABBA3 Bayesian surplus production model. The model itself comes from Henning Winker's JABBA3 package (github.com/Henning-Winker/JABBA3), which the app installs as a dependency; this repository contains only the app.
+
+## Set up (once)
+
+1. Download or clone this repository, and open `JABBA3shinyAapp.Rproj` in RStudio.
+2. In the R console, install the app's dependencies, including JABBA3 from GitHub:
+
+```r
+install.packages("remotes")   # only if remotes is not yet installed
+remotes::install_deps(".")
+```
 
 ## Run
 
-Open `app.R` in RStudio and click **Run App**, or in the R console:
+Open `app.R` and click **Run App**.
+
+## Update JABBA3
+
+When a new version of JABBA3 is released, reinstall it and restart R:
 
 ```r
-shiny::runApp("JABBA3App")
+remotes::install_github("Henning-Winker/JABBA3")
 ```
-
-Packages needed: JABBA3, shiny, shinydashboard, ggplot2 (and patchwork, which some JABBA3 plots use).
 
 ## Files
 
 - `app.R`: entry point.
+- `DESCRIPTION`: the packages the app needs, with JABBA3 installed from Henning Winker's GitHub.
 - `R/`: one file per part, loaded automatically by Shiny: `ui.R` (layout), `helpers.R` (shared functions), `setup.R`, `explore.R`, `priors.R`, `model.R`, `run.R`, `results.R`, `checks.R`, `compare.R`, and `forecast.R`.
-- `templates/`: data and life-history templates and the bigeye example files offered for download in Setup.
+- `templates/`: data and life-history templates, with Atlantic bigeye tuna example files, offered for download in Setup.
 
 ## Example data
 
