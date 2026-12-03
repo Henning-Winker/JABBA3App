@@ -19,7 +19,11 @@ explore_ui <- function() {
           p("Fits one shared trend to all indices (the JARA method built into JABBA3), and shows how each index compares with it."),
           fluidRow(
             column(4, selectInput("tr_type", "Index type", c("Relative (index of abundance)" = "relative", "Census (absolute estimates)" = "census"))),
-            column(4, selectInput("tr_state", "Trend model", c("Random walk (default)" = "rw", "Independent year effects" = "iid")))),
+            column(4, selectInput("tr_state", "Trend model", c("Random walk (default)" = "rw", "Independent year effects" = "iid"))),
+            column(4, selectInput("tr_vw", "Variance weighting", c("Model: extra SD per index (default)" = "model",
+                                                                 "Equal: one extra SD for all indices" = "equal",
+                                                                 "Fixed: input standard errors only" = "fixed")))),
+          p(class = "note", "Model estimates an additional observation SD for each index, so noisier indices get less weight; Equal estimates one additional SD shared by all indices; Fixed uses only the standard errors in the data."),
           actionButton("tr_run", "Estimate common trend", class = "btn-primary"),
           uiOutput("tr_out")))),
       tabPanel("Joint index",
@@ -71,7 +75,8 @@ explore_server <- function(input, output, session, rv, r) {
     req(rv$long)
     p <- long_to_jb3(rv$long)
     withProgress(message = "Estimating the common trend.", value = 0.5, {
-      tr <- tryCatch(jb3_trend(p$cpue, p$se, type = input$tr_type, state = input$tr_state, run = "common trend"),
+      tr <- tryCatch(jb3_trend(p$cpue, p$se, type = input$tr_type, state = input$tr_state,
+                                variance.weighting = input$tr_vw %||% "model", run = "common trend"),
                      error = function(e) e)
     })
     if (inherits(tr, "error")) { showNotification(paste("The trend could not be estimated:", conditionMessage(tr)), type = "error", duration = 12); return() }

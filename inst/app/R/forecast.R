@@ -1,4 +1,4 @@
-# Step 8: Forecast (projections, Kobe II matrix, harvest control rule)
+# Step 9: Forecast (projections, Kobe II matrix, harvest control rule)
 
 forecast_ui <- function() {
   tagList(
@@ -17,7 +17,7 @@ forecast_ui <- function() {
             column(4, numericInput("pj_years", "Years to project", 10, min = 3, max = 30))),
           uiOutput("pj_catch_note"),
           fluidRow(
-            column(3, numericInput("pj_imp", "Years between data and the first scenario year", 0, min = 0, max = 3)),
+            column(3, numericInput("pj_imp", "Years between data and the first scenario year", 1, min = 0, max = 3)),
             column(3, numericInput("pj_bthr", "Threshold, Bthr (× Bmsy)", 0.5, min = 0, step = 0.05)),
             column(3, numericInput("pj_blim", "Limit, Blim (× Bmsy)", 0.3, min = 0, step = 0.05))),
           actionButton("pj_run", "Run projections", class = "btn-primary"))),
@@ -105,10 +105,21 @@ forecast_server <- function(input, output, session, rv, r) {
   output$pj_out <- renderUI({
     req(fc$pj)
     tagList(
-      fluidRow(box(width = 12, title = paste("Projected stock:", fc$pj_base), plot_dl("pj_plot", 480))),
+      fluidRow(box(width = 12, title = paste("Projected stock:", fc$pj_base),
+        div(style = "width:260px;", selectInput("pj_layout", "Layout",
+          c("Stacked (3 rows)" = "rows", "Side by side (1 × 3)" = "cols", "Side by side, taller (1 × 3)" = "tall"),
+          selected = isolate(input$pj_layout) %||% "rows")),
+        uiOutput("pj_plot_ui"))),
       fluidRow(box(width = 12, title = "Projection table", tableOutput("pj_table"), dl_btn("dl_pj"))))
   })
-  rplot("pj_plot", { req(fc$pj); jbplot_projection(fc$pj, bthr = input$pj_bthr, blim = input$pj_blim) })
+  output$pj_plot_ui <- renderUI(plot_dl("pj_plot", c(rows = 480, cols = 360, tall = 560)[[input$pj_layout %||% "rows"]]))
+  rplot("pj_plot", {
+    req(fc$pj)
+    g <- jbplot_projection(fc$pj, bthr = input$pj_bthr, blim = input$pj_blim)
+    if ((input$pj_layout %||% "rows") != "rows")
+      g <- g + facet_wrap(~quant, scales = "free_y", nrow = 1) + theme(legend.position = "bottom")
+    g
+  })
   pj_tab <- reactive({ req(fc$pj); jb3_projtable(fc$pj, blim = input$pj_blim) })
   output$pj_table <- renderTable(pj_tab(), digits = 3)
   csv_dl(output, "dl_pj", pj_tab, "projections")

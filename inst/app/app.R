@@ -36,6 +36,7 @@ server <- function(input, output, session) {
   results_server(input, output, session, rv, r)
   checks_server(input, output, session, rv, r)
   compare_server(input, output, session, rv, r)
+  status_server(input, output, session, rv, r)
   forecast_server(input, output, session, rv, r)
 }
 

@@ -13,11 +13,12 @@ app_sidebar <- function() {
       menuItem("5  Model results *", tabName = "results"),
       menuItem("6  Check the fit", tabName = "checks"),
       menuItem("7  Compare runs", tabName = "compare"),
-      menuItem("8  Forecast", tabName = "forecast")
+      menuItem("8  Stock status", tabName = "status"),
+      menuItem("9  Forecast", tabName = "forecast")
     ),
     div(style = "padding: 4px 16px;",
       tags$p(style = "font-size:12px; color:#8aa4af;",
-             "* required. Steps 5 to 8 show results once the model has run."),
+             "* required. Steps 5 to 9 show results once the model has run."),
       tags$hr(style = "border-color:#4b646f; margin: 8px 0;"),
       textInput("run_name", "Name this run", placeholder = "Run 1 (e.g. Fox, lag + AR(1))"),
       uiOutput("save_mode_ui"),
@@ -61,6 +62,11 @@ app_body <- function() {
       details.tip > div { margin-top:6px; max-width:520px; font-size:13px; font-weight:400; color:#22404f;
                  background:#eef6fb; border:1px solid #9cc3dc; border-radius:3px; padding:8px 10px; }
       details.adv > summary { font-size:17px; font-weight:600; cursor:pointer; }
+      .cmptab { width: auto; }
+      .cmptab td, .cmptab th { padding: 6px 12px !important; font-size: 14px; }
+      .cmptab a.bin { color: #c0392b; font-size: 15px; }
+      .cmptab a.bin:hover { color: #7b241c; }
+      .cmptab .binoff { color: #c8cdd0; font-size: 15px; cursor: not-allowed; }
       .prevtab { max-height: 300px; overflow-y: auto; margin-top: 8px; }
       .prevtab table { width: auto; }
       .guide h2 { font-size: 20px; margin-top: 22px; }
@@ -79,6 +85,7 @@ app_body <- function() {
       tabItem("results", results_ui()),
       tabItem("checks", checks_ui()),
       tabItem("compare", compare_ui()),
+      tabItem("status", status_ui()),
       tabItem("forecast", forecast_ui())
     )
   )

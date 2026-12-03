@@ -190,14 +190,23 @@ setup_server <- function(input, output, session, rv, r) {
     tagList(
       if (stale) div(class = "warnbox", "The values above have changed since the last calculation. Press Calculate again."),
       div(
-        mini_box("r prior (median)", fmt(rp[1]), if (!is.null(d$asem)) "age-structured, with selectivity" else "Leslie r / 2, converted to the shape"),
+        mini_box(if (!is.null(d$asem)) "Hmsy, harvest rate at MSY" else "Hmsy proxy, harvest rate at MSY", fmt(hmsy_lh(d)),
+                 if (!is.null(d$asem)) "age-structured, with selectivity (= Fmsy)" else "Leslie r / 2"),
+        mini_box("r prior (median)", fmt(rp[1]), paste0("Hmsy × m for the ", c(schaefer = "Schaefer", pella = "Pella-Tomlinson", fox = "Fox")[[r$shape()]],
+                 " shape (Bmsy/K ", fmt(r$BmsyK(), 2), ")")),
         if (!is.null(d$asem)) mini_box("Bmsy/K", fmt(d$asem$BmsyK), "age-structured"),
         mini_box("Leslie r", fmt(d$leslie[["r"]])),
         mini_box("Generation time (years)", fmt(d$gt)),
         mini_box("Age at 50% maturity (years)", fmt(d$amat, 2), paste0("production lag of ", d$lag, " years")),
         mini_box("Suggested persistence, ρ", fmt(d$rho, 2), "from generation time")),
       if (is.null(d$asem)) div(class = "warnbox", tags$strong("Rough conversion. "),
-        "Without fishery selectivity, the r prior uses Leslie r / 2, which the JABBA3 user guide describes as a crude fallback that can be wrong by a factor of two."),
+        "Without fishery selectivity, Hmsy is approximated by Leslie r / 2, which the JABBA3 user guide describes as a crude fallback that can be wrong by a factor of two. ",
+        "With SL50 and SL95, Hmsy and Bmsy/K come from the age-structured equilibrium with the fishery's selectivity, and the r prior takes its uncertainty from draws of M and steepness."),
+      if (!is.null(d$asem) && r$shape() != "pella" && abs(d$asem$BmsyK - r$BmsyK()) > 0.1)
+        div(class = "warnbox", tags$strong("Shape and Bmsy/K. "),
+          sprintf("The age-structured Bmsy/K is %.2f, but the %s shape fixes it at %.2f, so r = Hmsy × m = %s is far from the age-structured r (%s at Bmsy/K %.2f). ",
+                  d$asem$BmsyK, c(schaefer = "Schaefer", fox = "Fox")[[r$shape()]], r$BmsyK(), fmt(rp[1]), fmt(d$asem$r[["median"]]), d$asem$BmsyK),
+          "Choose Pella-Tomlinson in Model settings to use the age-structured Bmsy/K, or remove the selectivity to use the Leslie proxy."),
       if (!is.null(d$asem_err)) div(class = "warnbox", paste("The age-structured calculation failed, so Leslie r / 2 is used:", d$asem_err)),
       if (abs(d$amat - d$lag) >= 0.4) div(class = "warnbox", tags$strong("Check the lag. "),
         sprintf("The age at maturity (%.1f years) is rounded to a lag of %d years. The lag can be changed in Model settings.", d$amat, d$lag)))

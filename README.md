@@ -37,10 +37,11 @@ The app opens on **Start here**, its guide. The steps in the left panel are:
 | 3 Priors * | r, K, initial depletion, process error, status priors |
 | 4 Model settings * | production shape, Bmsy/K, lag, persistence, catch and index error |
 | Run model | fit and save the run (up to six) |
-| 5 Model results * | stock status, Kobe plot, fits, tables |
-| 6 Check the fit | convergence, residuals, retrospective, hindcast, prior vs posterior |
+| 5 Model results * | stock status, JABBA3 summary plot, fits, tables |
+| 6 Check the fit | convergence, residuals, prior vs posterior, retrospective, hindcast |
 | 7 Compare runs | runs side by side; ensembles |
-| 8 Forecast | projections, Kobe II matrix, harvest control rule and catch advice |
+| 8 Stock status | advice trajectories with Bthr and Blim; Kobe plot or biplot |
+| 9 Forecast | projections, Kobe II matrix, harvest control rule and catch advice |
 
 `jabba3app_templates("my_folder")` copies the data and life-history
 templates, with Atlantic bigeye tuna example files.
@@ -63,7 +64,7 @@ values are the approximate bigeye biology given in the JABBA3 user guide
 - `R/`: the package functions, `run_app()` and `jabba3app_templates()`.
 - `inst/app/app.R`: the app's entry point; `inst/app/R/` one file per step
   (`ui.R`, `helpers.R`, `guide.R`, `setup.R`, `explore.R`, `priors.R`,
-  `model.R`, `run.R`, `results.R`, `checks.R`, `compare.R`, `forecast.R`).
+  `model.R`, `run.R`, `results.R`, `checks.R`, `compare.R`, `status.R`, `forecast.R`).
 - `inst/app/guide/app-guide.md`: the app's guide, also the article *How the app works*.
 - `inst/app/templates/`: data and life-history templates.
 - `vignettes/`, `_pkgdown.yml`, `pkgdown/`: the website; build with `source("dev/build_site.R")`.

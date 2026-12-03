@@ -17,20 +17,24 @@ This article is the app's own guide (its **Start here** step), step by step. To 
 ## Screenshots
 
 The app with the bigeye example (*Use example data* in Setup), all other
-settings at their defaults.
+settings at their defaults (Schaefer, standard JABBA).
 
 ![Start here: the guide, with the steps in the left panel and the checklist above Run model.](figures/app-01-start-here.png)
 
-![1 Setup › Life history: the bigeye values and the values derived by Calculate.](figures/app-03-setup-lh.png)
+![1 Setup › Data: the data previewed in the Catch and Index tabs.](figures/app-02-setup-data.png)
+
+![1 Setup › Life history: the bigeye values and the values derived by Calculate, with the Hmsy proxy.](figures/app-03-setup-lh.png)
 
 ![2 Explore data: catch and indices.](figures/app-04-explore.png)
 
 ![3 Priors: each prior with its source; values from life history are fixed unless the source is switched to Enter manually.](figures/app-05-priors.png)
 
-![4 Model settings: the recommended starting point, filled in from life history.](figures/app-06-model.png)
+![4 Model settings: standard JABBA with the Schaefer shape.](figures/app-06-model.png)
 
-![5 Model results: status in the final year, B/Bmsy and F/Fmsy over time, and the Kobe plot.](figures/app-07-results.png)
+![5 Model results › Summary: status in the final year and the JABBA3 summary plot.](figures/app-07-results.png)
 
 ![6 Check the fit › Residuals.](figures/app-09-residuals.png)
 
-![8 Forecast › Projections: five F/Fmsy scenarios over ten years, with the projection table.](figures/app-10-forecast.png)
+![8 Stock status: the advice trajectories with Bthr and Blim, and the Kobe plot.](figures/app-10-status.png)
+
+![9 Forecast › Projections: five F/Fmsy scenarios over ten years, with the projection table.](figures/app-11-forecast.png)

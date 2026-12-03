@@ -4,8 +4,8 @@ checks_ui <- function() {
   tagList(
     about_box(
       p("Check the fit asks whether the results can be trusted: whether the model converged, whether the residuals behave as the model assumes,
-        whether estimates are stable as years are added (retrospective analysis), whether the model can predict data it has not seen (hindcast),
-        and how much the data changed each prior. Retrospective and hindcast analyses refit the model several times, so they run only when their button is pressed.")),
+        how much the data changed each prior, whether estimates are stable as years are added (retrospective analysis),
+        and whether the model can predict data it has not seen (hindcast). Retrospective and hindcast analyses refit the model several times, so they run only when their button is pressed.")),
     uiOutput("chk_empty"),
     tabsetPanel(id = "checks_tabs",
       tabPanel("Summary",
@@ -20,24 +20,27 @@ checks_ui <- function() {
           p(class = "note", "Tests whether residuals fall randomly above and below zero; long runs on one side suggest a pattern the model misses."))),
         fluidRow(box(width = 12, title = "Residual tests", plot_dl("chk_spdiags", 420), tableOutput("chk_diags"),
           p(class = "note", "Bias (t-test), autocorrelation (Ljung-Box), and normality (Shapiro-Wilk) on one-step-ahead (OSA) residuals, which the JABBA3 guide recommends for testing.
-            Residual tests check the error assumptions; they can miss structural problems such as an omitted lag.")))),
+            Residual tests check the error assumptions; they can miss structural problems such as an omitted lag."))),
+        fluidRow(box(width = 12, title = "Process deviations", plot_dl("chk_procdev", 340),
+          p(class = "note", "Log-scale process deviations over time with 95% intervals (and the process SD with depletion-dependent process error).
+            Long runs above or below zero suggest the production function misses part of the dynamics, for example a production lag or a regime shift.")))),
+      tabPanel("Prior vs posterior",
+        fluidRow(box(width = 12, title = "Prior and posterior",
+          p("Compares each prior (what was assumed) with the posterior (the estimate after seeing the data). If the two are almost the same, the data carry little information on that parameter and the result mostly repeats the prior."),
+          plot_dl("chk_pp", 440),
+          tableOutput("chk_pp_guide")))),
       tabPanel("Retrospective",
         fluidRow(box(width = 12, title = "Retrospective analysis",
-          p("Refits the model several times, each time removing the last year of data (a peel), to see whether estimates shift consistently as data are added."),
+          p("Refits the model several times, each time removing the last year of data (a peel), to see whether estimates shift consistently as data are added. The same peels give the hindcast."),
           fluidRow(column(3, numericInput("rt_n", "Number of years to remove (peels)", 5, min = 2, max = 10)),
                    column(3, br(), actionButton("rt_run", "Run retrospective", class = "btn-primary"))),
           uiOutput("rt_out")))),
       tabPanel("Hindcast",
         fluidRow(box(width = 12, title = "Hindcast cross-validation",
-          p("Removes the last years of index data, refits, and predicts the removed values, to test how well the model predicts new data."),
+          p("Predicts each index one year ahead of the data, to test how well the model predicts new data. It uses the retrospective peels: each peel's fit, ending one to n years before the last year, projects the stock one year ahead and predicts that year's index. Running the retrospective or the hindcast gives both; a refit is needed only for a different number of peels."),
           fluidRow(column(3, numericInput("hc_n", "Number of years to remove", 5, min = 2, max = 10)),
                    column(3, br(), actionButton("hc_run", "Run hindcast", class = "btn-primary"))),
-          uiOutput("hc_out")))),
-      tabPanel("Prior vs posterior",
-        fluidRow(box(width = 12, title = "Prior and posterior",
-          p("Compares each prior (what was assumed) with the posterior (the estimate after seeing the data). If the two are almost the same, the data carry little information on that parameter and the result mostly repeats the prior."),
-          plot_dl("chk_pp", 440),
-          tableOutput("chk_pp_guide"))))
+          uiOutput("hc_out"))))
     )
   )
 }
@@ -82,18 +85,32 @@ checks_server <- function(input, output, session, rv, r) {
   rplot("chk_resid", jbplot_residuals(r$fit()))
   rplot("chk_runs", jbplot_runs(r$fit()))
   rplot("chk_spdiags", jbplot_spdiags(r$fit()))
+  rplot("chk_procdev", jbplot_procdev(r$fit()))
   output$chk_diags <- renderTable({ req(diags()); diags() }, digits = 3)
 
   # Retrospective and hindcast are stored with the run, so they are kept when switching runs
   store <- function(what, val) { runs <- rv$runs; runs[[rv$cur]][[what]] <- val; rv$runs <- runs }
 
-  observeEvent(input$rt_run, {
+  # One set of peels serves both: the retrospective refits, and the hindcast
+  # derived from them. Refits are needed only for a different number of peels.
+  run_peels <- function(n) {
     run <- cur_run()
-    withProgress(message = "Running the retrospective (one refit per peel).", value = 0.5, {
-      rt <- tryCatch(jb3_retro(run$fit, n = input$rt_n), error = function(e) e)
+    withProgress(message = sprintf("Refitting with the last 1 to %d years removed (retrospective and hindcast).", n), value = 0.5, {
+      rt <- tryCatch(jb3_retro(run$fit, n = n), error = function(e) e)
+      if (inherits(rt, "error")) { showNotification(paste("Retrospective failed:", conditionMessage(rt)), type = "error", duration = 12); return() }
+      hc <- tryCatch(hindcast_from_retro(run$fit, rt), error = function(e) e)
     })
-    if (inherits(rt, "error")) showNotification(paste("Retrospective failed:", conditionMessage(rt)), type = "error", duration = 12)
-    else store("retro", rt)
+    runs <- rv$runs; runs[[rv$cur]]$retro <- rt
+    if (inherits(hc, "error")) showNotification(paste("Hindcast failed:", conditionMessage(hc)), type = "error", duration = 12)
+    else runs[[rv$cur]]$hindcast <- hc
+    rv$runs <- runs
+    updateNumericInput(session, "rt_n", value = n); updateNumericInput(session, "hc_n", value = n)
+  }
+  have_peels <- function(n) { rt <- cur_run()$retro; !is.null(rt) && length(rt$fits) - 1 == n }
+
+  observeEvent(input$rt_run, {
+    if (have_peels(input$rt_n)) { showNotification("Already run with this number of peels.", type = "message"); return() }
+    run_peels(input$rt_n)
   })
 
   output$rt_out <- renderUI({
@@ -107,23 +124,19 @@ checks_server <- function(input, output, session, rv, r) {
     data.frame(Quantity = rt$rho$quant, `Mohn's rho` = round(rt$rho$rho, 3), check.names = FALSE) })
 
   observeEvent(input$hc_run, {
-    run <- cur_run()
-    withProgress(message = "Running the hindcast (one refit per year removed).", value = 0.5, {
-      hc <- tryCatch(jb3_hindcast(run$fit, n = input$hc_n), error = function(e) e)
-    })
-    if (inherits(hc, "error")) showNotification(paste("Hindcast failed:", conditionMessage(hc)), type = "error", duration = 12)
-    else store("hindcast", hc)
+    if (have_peels(input$hc_n)) { showNotification("Already run with this number of peels.", type = "message"); return() }
+    run_peels(input$hc_n)
   })
 
   output$hc_out <- renderUI({
     hc <- cur_run()$hindcast
-    if (is.null(hc)) return(p(class = "note", "Not run yet for this run."))
+    if (is.null(hc)) return(p(class = "note", "Not run yet for this run. The hindcast uses the retrospective peels: running either one gives both."))
     tagList(plot_dl("chk_hc", 420), tableOutput("chk_mase"),
       p(class = "note", "MASE below 1: the model predicts better than assuming no change from the previous year."))
   })
   rplot("chk_hc", { hc <- cur_run()$hindcast; req(hc); jbplot_hcxval(hc, nyears = hc$n) })
   output$chk_mase <- renderTable({ hc <- cur_run()$hindcast; req(hc)
-    data.frame(Index = hc$mase$index, MASE = round(hc$mase$MASE, 3), `Years evaluated` = hc$mase$n.eval, check.names = FALSE) })
+    data.frame(Index = hc$mase$index, MASE = round(hc$mase$MASE, 3), `Years evaluated` = as.integer(hc$mase$n.eval), check.names = FALSE) })
 
   rplot("chk_pp", jbplot_priorpost(r$fit()))
   output$chk_pp_guide <- renderTable(data.frame(
