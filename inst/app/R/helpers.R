@@ -550,3 +550,19 @@ hindcast_from_retro <- function(fit, rt, MAE.base.adj = 0.1, ndraws = 500) {
   }))
   structure(list(pred = pred, mase = mase, run = fit$run, terminal = ty, n = n, from = "retro"), class = "jb3hindcast")
 }
+
+# 95% intervals of the observed index values on a hindcast plot: obs x exp(+-1.96 sd),
+# with sd the total observation SD of the reference fit (input SE and estimated
+# extra SD), drawn beneath the lines and points of jbplot_hcxval()
+hcxval_add_ci <- function(g, fit, hc) {
+  ix <- fit$index
+  keep <- hc$mase$index[hc$mase$n.eval > 0]
+  ob <- ix[is.finite(ix$obs) & is.finite(ix$sd) & ix$index %in% keep & ix$year >= hc$terminal - 2 * hc$n, ]
+  if (!nrow(ob)) return(g)
+  ob$lo <- ob$obs * exp(-1.96 * ob$sd); ob$hi <- ob$obs * exp(1.96 * ob$sd)
+  ob$index <- factor(ob$index, levels = levels(factor(g$data$index)))
+  eb <- ggplot2::geom_errorbar(data = ob, ggplot2::aes(x = year, ymin = lo, ymax = hi), inherit.aes = FALSE,
+                               width = 0.25, colour = "grey55")
+  g$layers <- c(list(eb), g$layers)
+  g
+}

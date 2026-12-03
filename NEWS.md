@@ -17,6 +17,7 @@
   the retrospective; the hindcast comes from the retrospective peels (one set
   of refits).
 * Compare runs: a bin symbol per run to remove it.
+* Hindcast plot: 95% intervals of the observations (tick box, default on).
 * New step 8 Stock status: advice trajectories with optional Bthr and Blim,
   Kobe plot (year, style) or biplot.
 * Forecast: one year between data and the first scenario year by default;

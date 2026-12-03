@@ -39,7 +39,8 @@ checks_ui <- function() {
         fluidRow(box(width = 12, title = "Hindcast cross-validation",
           p("Predicts each index one year ahead of the data, to test how well the model predicts new data. It uses the retrospective peels: each peel's fit, ending one to n years before the last year, projects the stock one year ahead and predicts that year's index. Running the retrospective or the hindcast gives both; a refit is needed only for a different number of peels."),
           fluidRow(column(3, numericInput("hc_n", "Number of years to remove", 5, min = 2, max = 10)),
-                   column(3, br(), actionButton("hc_run", "Run hindcast", class = "btn-primary"))),
+                   column(3, br(), actionButton("hc_run", "Run hindcast", class = "btn-primary")),
+                   column(4, br(), checkboxInput("hc_ci", "Show 95% intervals of the observations", TRUE))),
           uiOutput("hc_out"))))
     )
   )
@@ -134,7 +135,12 @@ checks_server <- function(input, output, session, rv, r) {
     tagList(plot_dl("chk_hc", 420), tableOutput("chk_mase"),
       p(class = "note", "MASE below 1: the model predicts better than assuming no change from the previous year."))
   })
-  rplot("chk_hc", { hc <- cur_run()$hindcast; req(hc); jbplot_hcxval(hc, nyears = hc$n) })
+  rplot("chk_hc", {
+    hc <- cur_run()$hindcast; req(hc)
+    g <- jbplot_hcxval(hc, nyears = hc$n)
+    if (isTRUE(input$hc_ci)) g <- hcxval_add_ci(g, cur_run()$fit, hc)
+    g
+  })
   output$chk_mase <- renderTable({ hc <- cur_run()$hindcast; req(hc)
     data.frame(Index = hc$mase$index, MASE = round(hc$mase$MASE, 3), `Years evaluated` = as.integer(hc$mase$n.eval), check.names = FALSE) })
 

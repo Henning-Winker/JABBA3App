@@ -552,11 +552,12 @@ means look more closely, not that the model is wrong. Retrospective and
 hindcast analyses share one set of refits (peels), run when either
 button is pressed: each peel removes the last 1 to n years of data, and
 its one-year projection predicts the index in the first removed year. A
-refit is needed only for a different number of peels. On bigeye, the
-MASE from the peels agrees within 0.02 with <code>jb3_hindcast()</code>,
-which refits with only the index removed. Residual tests check the error
-assumptions; they can miss structural problems such as an omitted
-lag.</p>
+refit is needed only for a different number of peels. The hindcast plot
+shows the 95% intervals of the observations (from the total observation
+SD of the fit) by default. On bigeye, the MASE from the peels agrees
+within 0.02 with <code>jb3_hindcast()</code>, which refits with only the
+index removed. Residual tests check the error assumptions; they can miss
+structural problems such as an omitted lag.</p>
 </div>
 <div class="section level2">
 <h2 id="compare-runs">7. Compare runs<a class="anchor" aria-label="anchor" href="#compare-runs"></a>
