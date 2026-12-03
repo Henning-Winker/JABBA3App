@@ -80,7 +80,7 @@ instead, which also gives Bmsy/K:
 ```{r asem, eval = FALSE}
 asem <- jb3_asem_prior(lh, c(SL50 = 90, SL95 = 110), state = "EB",
                        M.cv = 0.3, h.sd = 0.064, nsim = 200)
-asem$r; asem$BmsyK
+median(asem$draws$Hmsy); asem$BmsyK; asem$r
 ```
 
 ## 2. Explore data
@@ -94,20 +94,22 @@ The common trend and joint index of the *Index agreement* and *Joint index*
 tabs:
 
 ```{r trend}
-tr <- jb3_trend(bet$cpue, bet$se, type = "relative", state = "rw", run = "common trend")
+tr <- jb3_trend(bet$cpue, bet$se, type = "relative", state = "rw", variance.weighting = "model",
+                run = "common trend")
 jbplot_trend(tr)
 jb3_qtable(tr, digits = 3)
 ```
 
 ## 3. Priors
 
-The defaults: r from life history (converted to the Pella-Tomlinson shape at
-Bmsy/K = 0.4), K from r (`"half+r"`, scaled by the largest catch), B1/K = 0.9,
+The defaults: r from life history, r = Hmsy × m with the proxy Hmsy = Leslie r / 2
+and m = 2 for the Schaefer shape (Bmsy/K = 0.5), K from r (`"half+r"`, scaled by the largest catch), B1/K = 0.9,
 and process error from the r prior with σR = 0.5.
 
 ```{r priors}
-BmsyK <- 0.4
-r.prior <- c(jb3_fmsy2r(les[["r"]] / 2, BmsyK = BmsyK, shape = "pella"), 0.5)
+BmsyK <- 0.5
+Hmsy <- les[["r"]] / 2                                                  # Hmsy proxy
+r.prior <- c(jb3_fmsy2r(Hmsy, BmsyK = BmsyK, shape = "schaefer"), 0.5)
 pr <- jb3_priors(d, r = r.prior, K = "half+r", sigR = 0.5)
 r.prior
 jb3_kr(r = r.prior[1])   # K as a multiple of the largest catch
@@ -122,11 +124,11 @@ pr.st <- jb3_priors(d, r = r.prior, K = "half+r", sigR = 0.5,
 
 ## 4. Model settings
 
-The recommended starting point: the lag at the age at maturity and persistent
+Standard JABBA (the app's default): Schaefer shape, no lag, independent
 process error, catch error on (SD 0.1), additive index error.
 
 ```{r model}
-mo <- jb3_model(shape = "pella", BmsyK = BmsyK, lag = lag, rho = rho,
+mo <- jb3_model(shape = "schaefer", BmsyK = BmsyK, lag = 0, rho = 0,
                 catch.error = TRUE, sdc = 0.1, obs.error = "additive")
 ```
 
@@ -139,17 +141,17 @@ fit$convergence$tier
 
 ## 5. Model results
 
-```{r results}
-jbplot_trj(fit, type = c("B/Bmsy", "F/Fmsy"))
-jbplot_kobe(fit)
-jbplot_fits(fit)
-jb3_partable(fit)
-```
-
-The one-page summary of the *Stock status* tab:
+The summary plot of the *Summary* tab, then the *Fit and production* and
+*Tables* tabs:
 
 ```{r summary, fig.height = 8, fig.width = 8}
 jabbaplot3(fit)
+```
+
+```{r results}
+jbplot_fits(fit, years = "all")
+jbplot_spphase(fit)
+jb3_partable(fit)
 ```
 
 ## 6. Check the fit
@@ -161,8 +163,9 @@ jb3_diags(fit)
 jbplot_priorpost(fit)
 ```
 
-Retrospective analysis and hindcast cross-validation (the buttons in the
-*Retrospective* and *Hindcast* tabs):
+Retrospective analysis and hindcast cross-validation. The app runs one set
+of peels and derives the hindcast from them; `jb3_hindcast()` refits with only
+the index removed and gives nearly the same MASE:
 
 ```{r retro}
 rt <- jb3_retro(fit, n = 5)
@@ -175,11 +178,11 @@ hc$mase
 
 ## 7. Compare runs
 
-Run 2 as *Standard JABBA* (no lag, independent process error), the other
-settings unchanged:
+Run 2 with the *Recommended* starting point (the lag at the age at maturity and
+persistent process error), the other settings unchanged:
 
 ```{r compare}
-mo2 <- jb3_model(shape = "pella", BmsyK = BmsyK, lag = 0, rho = 0,
+mo2 <- jb3_model(shape = "schaefer", BmsyK = BmsyK, lag = lag, rho = rho,
                  catch.error = TRUE, sdc = 0.1, obs.error = "additive")
 fit2 <- jabba3(d, pr, mo2, ndraws = 1000, run = "Run 2")
 fits <- list(`Run 1` = fit, `Run 2` = fit2)
@@ -194,14 +197,27 @@ ens <- jb3_ensemble(fits, weights = w$weight)
 jbplot_ensemble(ens)
 ```
 
-## 8. Forecast
+## 8. Stock status
+
+The advice trajectories with the threshold and limit, and the Kobe plot in the
+final year:
+
+```{r stockstatus, fig.height = 7}
+jbplot_advice(fit, bthr = 0.5, blim = 0.3)
+```
+
+```{r kobe}
+jbplot_kobe(fit)
+```
+
+## 9. Forecast
 
 Projections at 0 to 1.25 × Fmsy for ten years, the Kobe II matrix (ICCAT
 style), and catch advice from a harvest control rule with the target at Fmsy,
 the trigger at 0.5 Bmsy and the limit at 0.3 Bmsy:
 
 ```{r forecast}
-pj <- jb3_project(fit, fmsy = c(0, 0.5, 0.75, 1, 1.25), nyears = 10, imp.years = 0)
+pj <- jb3_project(fit, fmsy = c(0, 0.5, 0.75, 1, 1.25), nyears = 10, imp.years = 1)
 jbplot_projection(pj, bthr = 0.5, blim = 0.3)
 jb3_kobematrix(pj, what = "all", percent = TRUE)
 adv <- jb3_advice(fit, imp.years = 1, imp = "Fsq", ftgt = 1, btrigger = 0.5, blim = 0.3)

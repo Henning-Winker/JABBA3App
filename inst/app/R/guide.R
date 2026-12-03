@@ -35,7 +35,7 @@ guide_ui <- function() {
     tabPanel("Priors and settings", box(width = 12, guide_pick(s, c("^3\\.", "^4\\.")))),
     tabPanel("Run and results", box(width = 12, guide_pick(s, c("^Run model", "^5\\.")))),
     tabPanel("Checks and runs", box(width = 12, guide_pick(s, c("^6\\.", "^7\\.")))),
-    tabPanel("Forecast", box(width = 12, guide_pick(s, "^8\\."))))
+    tabPanel("Status and forecast", box(width = 12, guide_pick(s, c("^8\\.", "^9\\.")))))
 }
 
 guide_server <- function(input, output, session, rv, r) {

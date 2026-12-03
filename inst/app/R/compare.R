@@ -9,9 +9,8 @@ compare_ui <- function() {
     tabsetPanel(id = "compare_tabs",
       tabPanel("Saved runs",
         fluidRow(box(width = 12, title = "Saved runs",
-          tableOutput("cmp_table"), dl_btn("dl_cmp"),
-          p(class = "note", "Up to 6 runs are kept. Settings carry over between runs, so only the changed setting needs entering. The run currently shown cannot be removed."),
-          fluidRow(column(4, uiOutput("cmp_remove_ui")), column(2, br(), actionButton("cmp_remove", "Remove run"))))),
+          uiOutput("cmp_table_ui"), dl_btn("dl_cmp"),
+          p(class = "note", "Up to 6 runs are kept. Settings carry over between runs, so only the changed setting needs entering. The bin removes a run; the run currently shown cannot be removed."))),
         fluidRow(box(width = 12, title = "Compare selected runs",
           uiOutput("cmp_pick_ui"),
           plot_dl("cmp_trj", 420)))),
@@ -51,15 +50,23 @@ compare_server <- function(input, output, session, rv, r) {
                  MSY = fmt(f$refpts["MSY", "est"]), check.names = FALSE, stringsAsFactors = FALSE)
     }))
   })
-  output$cmp_table <- renderTable(cmp_df())
+  # Saved runs as a table with a bin per row (not for the run shown)
+  output$cmp_table_ui <- renderUI({
+    d <- cmp_df()
+    th <- tags$tr(tags$th(""), lapply(names(d), tags$th))
+    rows <- lapply(seq_len(nrow(d)), function(i) {
+      bin <- if (i == rv$cur) tags$span(class = "binoff", title = "The run shown cannot be removed", icon("trash"))
+        else tags$a(href = "#", class = "bin", title = paste("Remove", rv$runs[[i]]$name),
+                    onclick = sprintf("Shiny.setInputValue('cmp_del', '%s', {priority: 'event'}); return false;", rv$runs[[i]]$name),
+                    icon("trash"))
+      tags$tr(tags$td(bin), lapply(d[i, ], function(v) tags$td(v)))
+    })
+    tags$table(class = "table cmptab", tags$thead(th), tags$tbody(rows))
+  })
   csv_dl(output, "dl_cmp", cmp_df, "saved_runs")
 
-  output$cmp_remove_ui <- renderUI({
-    nm <- run_names(); req(length(nm) > 1)
-    selectInput("cmp_rm", "Remove a run", nm[-rv$cur])
-  })
-  observeEvent(input$cmp_remove, {
-    k <- match(input$cmp_rm, run_names())
+  observeEvent(input$cmp_del, {
+    k <- match(input$cmp_del, run_names())
     if (is.na(k) || k == rv$cur) return()
     cur_name <- run_names()[rv$cur]
     runs <- rv$runs[-k]

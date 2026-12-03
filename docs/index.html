@@ -137,18 +137,22 @@
 </tr>
 <tr class="even">
 <td>5 Model results *</td>
-<td>stock status, Kobe plot, fits, tables</td>
+<td>stock status, JABBA3 summary plot, fits, tables</td>
 </tr>
 <tr class="odd">
 <td>6 Check the fit</td>
-<td>convergence, residuals, retrospective, hindcast, prior vs posterior</td>
+<td>convergence, residuals, prior vs posterior, retrospective, hindcast</td>
 </tr>
 <tr class="even">
 <td>7 Compare runs</td>
 <td>runs side by side; ensembles</td>
 </tr>
 <tr class="odd">
-<td>8 Forecast</td>
+<td>8 Stock status</td>
+<td>advice trajectories with Bthr and Blim; Kobe plot or biplot</td>
+</tr>
+<tr class="even">
+<td>9 Forecast</td>
 <td>projections, Kobe II matrix, harvest control rule and catch advice</td>
 </tr>
 </tbody>
@@ -181,7 +185,7 @@
 <li>
 <code>R/</code>: the package functions, <code><a href="reference/run_app.html">run_app()</a></code> and <code><a href="reference/jabba3app_templates.html">jabba3app_templates()</a></code>.</li>
 <li>
-<code>inst/app/app.R</code>: the app’s entry point; <code>inst/app/R/</code> one file per step (<code>ui.R</code>, <code>helpers.R</code>, <code>guide.R</code>, <code>setup.R</code>, <code>explore.R</code>, <code>priors.R</code>, <code>model.R</code>, <code>run.R</code>, <code>results.R</code>, <code>checks.R</code>, <code>compare.R</code>, <code>forecast.R</code>).</li>
+<code>inst/app/app.R</code>: the app’s entry point; <code>inst/app/R/</code> one file per step (<code>ui.R</code>, <code>helpers.R</code>, <code>guide.R</code>, <code>setup.R</code>, <code>explore.R</code>, <code>priors.R</code>, <code>model.R</code>, <code>run.R</code>, <code>results.R</code>, <code>checks.R</code>, <code>compare.R</code>, <code>status.R</code>, <code>forecast.R</code>).</li>
 <li>
 <code>inst/app/guide/app-guide.md</code>: the app’s guide, also the article <em>How the app works</em>.</li>
 <li>
