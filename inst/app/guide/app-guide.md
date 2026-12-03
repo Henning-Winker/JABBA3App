@@ -30,7 +30,7 @@ Steps marked * in the left panel are required. Steps 5 to 8 show results once th
 | value | catch, or the index value |
 | se | log-scale standard error of an index value; may be left blank |
 
-Leave out years with no observation rather than entering zero. Catch must be given for every year of the catch series. The blank template and the bigeye example can be downloaded in Setup, or copied with `jabba3app_templates()`. Ticking **Use example data** loads Atlantic bigeye tuna (ICCAT, from the `iccat` dataset in JABBA3) and fills in approximate bigeye biology.
+Leave out years with no observation rather than entering zero. Catch must be given for every year of the catch series. Once loaded, the data are previewed in two tabs: **Catch** (the catch by year, with a bar plot) and **Index** (each index as value ± standard error, with the indices scaled to their mean). The blank template and the bigeye example can be downloaded in Setup, or copied with `jabba3app_templates()`. Ticking **Use example data** loads Atlantic bigeye tuna (ICCAT, from the `iccat` dataset in JABBA3) and fills in approximate bigeye biology.
 
 **Life history.** Linf, k, M, L50 and the weight-length parameters a and b are required; t0, L95, steepness and the maximum age are optional (defaults: t0 = −0.5, L95 = L50 + 0.2 Linf, steepness 0.7, maximum age where 1% of a cohort survives). Lengths are in cm, and a and b give weight in kg from length in cm. A completed life-history template can be uploaded instead of typing.
 

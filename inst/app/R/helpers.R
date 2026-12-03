@@ -109,6 +109,29 @@ long_to_jb3 <- function(df) {
   list(catch = catch, cpue = cpue, se = se)
 }
 
+# Catch preview: year and one column per catch series (with the total if more than one)
+preview_catch <- function(df) {
+  w <- long_pivot(df[df$type == "Catch", ])
+  if (ncol(w) > 2) w$Total <- rowSums(w[-1], na.rm = TRUE)
+  for (j in names(w)[-1]) w[[j]] <- format(round(w[[j]]), big.mark = " ", trim = TRUE)
+  w$year <- as.integer(w$year)
+  names(w)[1] <- "Year"
+  w
+}
+
+# Index preview: year and one column per index, "value ± se" where se is supplied
+preview_index <- function(df) {
+  idf <- df[df$type == "Index", ]
+  v <- long_pivot(idf); s <- long_pivot(idf, "se")
+  out <- data.frame(Year = as.integer(v$year))
+  for (j in names(v)[-1]) {
+    val <- ifelse(is.finite(v[[j]]), formatC(signif(v[[j]], 3), format = "fg", digits = 3, flag = "#"), NA)
+    se <- s[[j]]
+    out[[j]] <- ifelse(is.na(val), NA, ifelse(is.finite(se), paste0(trimws(val), " ± ", formatC(se, format = "f", digits = 2)), trimws(val)))
+  }
+  out
+}
+
 preview_text <- function(df) {
   cs <- unique(df$series[df$type == "Catch"])
   is <- unique(df$series[df$type == "Index"])

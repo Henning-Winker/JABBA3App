@@ -61,6 +61,8 @@ app_body <- function() {
       details.tip > div { margin-top:6px; max-width:520px; font-size:13px; font-weight:400; color:#22404f;
                  background:#eef6fb; border:1px solid #9cc3dc; border-radius:3px; padding:8px 10px; }
       details.adv > summary { font-size:17px; font-weight:600; cursor:pointer; }
+      .prevtab { max-height: 300px; overflow-y: auto; margin-top: 8px; }
+      .prevtab table { width: auto; }
       .guide h2 { font-size: 20px; margin-top: 22px; }
       .guide table { border-collapse: collapse; margin: 8px 0; }
       .guide th, .guide td { border: 1px solid #d8dee2; padding: 4px 8px; font-size: 13px; vertical-align: top; }

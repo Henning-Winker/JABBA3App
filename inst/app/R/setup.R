@@ -16,7 +16,7 @@ setup_ui <- function() {
           fileInput("data_file", "Upload data (.csv) *", accept = ".csv"),
           checkboxInput("use_example", "Use example data (Atlantic bigeye tuna, ICCAT)", FALSE),
           uiOutput("data_msg"),
-          tableOutput("data_head"),
+          uiOutput("data_preview"),
           div(class = "formatbox",
             tags$strong("Notes about data format. "),
             "One row per record, with five columns: ", tags$em("year"), "; ", tags$em("type"), " (Catch or Index); ",
@@ -102,10 +102,50 @@ setup_server <- function(input, output, session, rv, r) {
       if (inherits(d, "error")) div(class = "warnbox", paste("JABBA3 could not use these data:", conditionMessage(d))))
   })
 
-  output$data_head <- renderTable({
+  # Preview: catch and index tabs, each with a table and a plot
+  output$data_preview <- renderUI({
     req(rv$long)
-    utils::head(rv$long, 6)
-  }, digits = 3, na = "")
+    has_idx <- any(rv$long$type == "Index")
+    tabsetPanel(id = "data_prev_tabs",
+      tabPanel("Catch",
+        fluidRow(
+          column(5, div(class = "prevtab", tableOutput("prev_catch"))),
+          column(7, plot_dl("prev_catch_plot", 300)))),
+      tabPanel("Index",
+        if (!has_idx) div(class = "infobox", "No index in the data.") else
+        fluidRow(
+          column(5, div(class = "prevtab", tableOutput("prev_index")),
+                 p(class = "note", "Index value ± log-scale standard error, where supplied.")),
+          column(7, plot_dl("prev_index_plot", 300),
+                 p(class = "note", "Each index divided by its mean, with 95% intervals from the standard errors.")))))
+  })
+
+  output$prev_catch <- renderTable({
+    req(rv$long)
+    preview_catch(rv$long)
+  }, na = "", align = "r")
+
+  output$prev_index <- renderTable({
+    req(rv$long, any(rv$long$type == "Index"))
+    preview_index(rv$long)
+  }, na = "", align = "r")
+
+  rplot("prev_catch_plot", {
+    req(rv$long)
+    cdf <- rv$long[rv$long$type == "Catch", ]
+    unit <- sub(" \\(.*\\)$", "", input$catch_units %||% "tonnes (t)")
+    g <- ggplot(cdf, aes(year, value)) +
+      scale_y_continuous(labels = function(x) format(x, big.mark = " ", scientific = FALSE, trim = TRUE)) +
+      labs(x = "Year", y = paste0("Catch (", unit, ")")) + theme_bw() +
+      theme(legend.position = "bottom", legend.title = element_blank())
+    if (length(unique(cdf$series)) > 1) g + geom_col(aes(fill = series), width = 0.9)
+    else g + geom_col(fill = "#3c8dbc", width = 0.9)
+  })
+
+  rplot("prev_index_plot", {
+    req(rv$long, any(rv$long$type == "Index"))
+    jbplot_indices(r$jbdata())
+  })
 
   dl_file <- function(id, f) {
     output[[id]] <- downloadHandler(filename = function() f,
