@@ -17,11 +17,17 @@ Authors: Sophia Chirico and Henning Winker, Food and Agriculture Organization of
 ## Install
 
 ```r
-install.packages(c("remotes", "shiny", "shinydashboard", "commonmark", "patchwork"))
+install.packages(c("JABBA3App", "shiny", "shinydashboard", "commonmark", "patchwork"),
+                 repos = c("https://henning-winker.r-universe.dev", "https://cloud.r-project.org"))
+```
+
+r-universe builds binaries of JABBA3App (from `sschirico/JABBA3App`) and of JABBA3, so no compiler is needed. From GitHub instead:
+
+```r
 remotes::install_github("sschirico/JABBA3App")   # also installs JABBA3
 ```
 
-JABBA3 needs RTMB, which compiles C++ code: Rtools on Windows, the Xcode
+Installing from GitHub compiles JABBA3's RTMB code: Rtools on Windows, the Xcode
 command-line tools on macOS.
 
 ## Start
