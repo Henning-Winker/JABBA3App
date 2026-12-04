@@ -1,4 +1,4 @@
-# Step 6: Check the fit
+# Step 5: Check the fit
 
 checks_ui <- function() {
   tagList(

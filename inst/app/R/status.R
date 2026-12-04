@@ -1,4 +1,4 @@
-# Step 8: Stock status (advice trajectories and Kobe plot)
+# Step 7: Stock status (advice trajectories and Kobe plot)
 
 status_ui <- function() {
   tagList(

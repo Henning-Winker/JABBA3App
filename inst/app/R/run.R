@@ -20,7 +20,7 @@ run_server <- function(input, output, session, rv, r) {
     rp <- r$r_prior()
     tagList(
       item(if (!is.null(rv$long)) "ok" else "todo", "Data loaded *"),
-      item(if (r$lhd_ok()) "ok" else "todo", "Life history calculated *"),
+      item(if (r$lhd_ok()) "ok" else if (r$r_src() == "manual" && r$K_src() != "lh") "opt" else "todo", "Life history calculated *"),
       item(if (isTRUE(rv$explored)) "ok" else "opt", "Explore your data (optional)"),
       item(if (!anyNA(rp) && all(rp > 0)) "ok" else "todo", "Priors set *"),
       item(if (!anyNA(c(r$lag(), r$rho()))) "ok" else "todo", "Model settings chosen *"))
@@ -90,7 +90,7 @@ run_server <- function(input, output, session, rv, r) {
     wf <- input$mo_wf %||% "none"
     amat <- if (r$lhd_ok()) rv$lhd$amat else NULL
     if (wf != "none" && is.null(amat)) {
-      showNotification("The Tier 1 and Tier 2 workflows need the age at maturity: calculate the life-history values in Setup.", type = "warning"); return()
+      showNotification("The Tier 1 and Tier 2 workflows need the age at maturity: calculate the life-history values in Model setup > Priors.", type = "warning"); return()
     }
     nd <- num_or_na(input$mo_ndraws %||% 1000); if (!is.finite(nd)) nd <- 1000
 

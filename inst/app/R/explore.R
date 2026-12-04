@@ -31,7 +31,7 @@ explore_ui <- function() {
           p("A joint index combines several indices into one series with its own standard errors. It can replace the separate indices in the model fit, which helps when indices conflict."),
           uiOutput("ji_out"),
           checkboxInput("use_joint", "Use the joint index instead of the separate indices in the model fit", FALSE),
-          p(class = "note", "Ticking this changes the data the model uses; the Setup data stay as loaded."))))
+          p(class = "note", "Ticking this changes the data the model uses; the data in step 1 stay as loaded."))))
     )
   )
 }
@@ -66,7 +66,7 @@ explore_server <- function(input, output, session, rv, r) {
   })
 
   output$ex_agree_msg <- renderUI({
-    if (is.null(rv$long)) return(div(class = "infobox", "Load data in Setup first."))
+    if (is.null(rv$long)) return(div(class = "infobox", "Load data in step 1 first."))
     if (n_index() < 2) return(div(class = "infobox", "The data have one index, so there is nothing to compare."))
     if (!overlap()) return(div(class = "infobox", "The indices do not overlap in time, so their agreement cannot be checked. A common trend can still be estimated."))
   })
@@ -100,7 +100,7 @@ explore_server <- function(input, output, session, rv, r) {
   output$ex_qtable <- renderTable({ req(rv$trend); jb3_qtable(rv$trend, digits = 3) })
 
   output$ji_out <- renderUI({
-    if (is.null(rv$long)) return(div(class = "infobox", "Load data in Setup first."))
+    if (is.null(rv$long)) return(div(class = "infobox", "Load data in step 1 first."))
     if (is.null(rv$trend)) return(div(class = "infobox", "Estimate the common trend in the Index agreement tab first."))
     if (is.null(rv$joint)) return(div(class = "warnbox", "The joint index could not be built from this trend."))
     tagList(plot_dl("ex_joint", 360), dl_btn("dl_joint"))

@@ -9,7 +9,7 @@
     
     <a class="navbar-brand me-2" href="../index.html">JABBA3App</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
     
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,22 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.0" id="jabba3app-020">JABBA3App 0.2.0<a class="anchor" aria-label="anchor" href="#jabba3app-020"></a></h2>
+<ul><li>New step 3 <strong>Model setup</strong>, merging Priors and Model settings, in three tabs:
+<ul><li>
+<strong>Priors</strong> starts from life history and follows the chain shape (Bmsy/K) → r → Hmsy = r/m → process error, then K, starting biomass and status priors. Every prior has a median and an editable CV.</li>
+<li>Bmsy/K: 0.4 (default), Schaefer (0.5), Fox (0.37) or entered; fixed by default, or with a CV as a lognormal prior on m (shape estimated).</li>
+<li>r from life history (m × Leslie r / 2) or entered; Hmsy follows and sets the process error prior (σ_LH = σR min(0.9 Hmsy, 1.15) at the 2.5th percentile), with an editable CV.</li>
+<li>K and B1/K with CVs. <strong>Settings</strong>: starting point, lag, persistence, catch error, and observation error (extra SD estimated or input SEs only; minimum observation SD; SPiCT form with an optional sdi prior).</li>
+<li>
+<strong>Summary</strong>: every prior and setting of the next run as cards, with CVs.</li>
+</ul></li>
+<li>Fishery selectivity removed for now; r comes from Leslie r.</li>
+<li>Default shape back to Bmsy/K = 0.4 (JABBA3 default).</li>
+<li>Step 1 is now <strong>Data</strong> only; steps renumbered (Model results 4 to Forecast 8).</li>
+<li>Start here: introduction to JABBA3, links, and a clickable workflow diagram.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="jabba3app-010">JABBA3App 0.1.0<a class="anchor" aria-label="anchor" href="#jabba3app-010"></a></h2>
 <ul><li>First release as an R package. The app, previously a folder with <code>app.R</code>, now lives in <code>inst/app</code> and starts with <code><a href="../reference/run_app.html">JABBA3App::run_app()</a></code>.</li>
 <li>New Guide step (“Start here”) in the app, from the same text as the package’s How the app works article.</li>
@@ -73,7 +89,8 @@
 <li>Forecast: one year between data and the first scenario year by default; projection plot stacked or side by side (normal or taller).</li>
 <li>Package website (pkgdown) with the app guide and a user guide that repeats the app’s steps in a script.</li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

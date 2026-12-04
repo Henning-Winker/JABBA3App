@@ -16,25 +16,25 @@ This article is the app's own guide (its **Start here** step), step by step. To 
 
 ## Screenshots
 
-The app with the bigeye example (*Use example data* in Setup), all other
-settings at their defaults (Schaefer, standard JABBA).
+The app with the bigeye example (*Use example data* in step 1), all other
+settings at their defaults (Bmsy/K 0.4, standard JABBA).
 
-![Start here: the guide, with the steps in the left panel and the checklist above Run model.](figures/app-01-start-here.png)
+![Start here: JABBA3 in brief, links, and the assessment workflow; each card opens its step.](figures/app-01-start-here.png)
 
-![1 Setup › Data: the data previewed in the Catch and Index tabs.](figures/app-02-setup-data.png)
+![1 Data: the data previewed in the Catch and Index tabs.](figures/app-02-data.png)
 
-![1 Setup › Life history: the bigeye values and the values derived by Calculate, with the Hmsy proxy.](figures/app-03-setup-lh.png)
+![2 Explore data: catch and indices.](figures/app-03-explore.png)
 
-![2 Explore data: catch and indices.](figures/app-04-explore.png)
+![3 Model setup › Priors: life history, then shape, r and Hmsy, process error from Hmsy, K and starting biomass, each with a median and a CV.](figures/app-04-priors.png)
 
-![3 Priors: each prior with its source; values from life history are fixed unless the source is switched to Enter manually.](figures/app-05-priors.png)
+![3 Model setup › Settings: model structure and observation error.](figures/app-05-settings.png)
 
-![4 Model settings: standard JABBA with the Schaefer shape.](figures/app-06-model.png)
+![3 Model setup › Summary: every prior and setting of the next run, with CVs.](figures/app-06-summary.png)
 
-![5 Model results › Summary: status in the final year and the JABBA3 summary plot.](figures/app-07-results.png)
+![4 Model results › Summary: status in the final year and the JABBA3 summary plot.](figures/app-07-results.png)
 
-![6 Check the fit › Residuals.](figures/app-09-residuals.png)
+![5 Check the fit › Residuals.](figures/app-08-residuals.png)
 
-![8 Stock status: the advice trajectories with Bthr and Blim, and the Kobe plot.](figures/app-10-status.png)
+![7 Stock status: the advice trajectories with Bthr and Blim, and the Kobe plot.](figures/app-09-status.png)
 
-![9 Forecast › Projections: five F/Fmsy scenarios over ten years, with the projection table.](figures/app-11-forecast.png)
+![8 Forecast › Projections: five F/Fmsy scenarios over ten years, with the projection table.](figures/app-10-forecast.png)

@@ -1,7 +1,7 @@
 Package: JABBA3App
 Type: Package
 Title: Shiny App for the JABBA3 Bayesian Surplus Production Model
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: c(
     person("Henning", "Winker", email = "henning.winker@gmail.com",
            role = c("aut", "cre")))

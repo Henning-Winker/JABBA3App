@@ -26,7 +26,7 @@
     
     <a class="navbar-brand me-2" href="../index.html">JABBA3App</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
     
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,18 +88,18 @@
     
     
 <p>Each step of the app calls a JABBA3 function. This guide runs the
-app’s example (Atlantic bigeye tuna, <em>Use example data</em> in Setup)
-with all other settings at the app’s defaults, and repeats it step by
+app’s example (Atlantic bigeye tuna, <em>Use example data</em> in step
+1) with all other settings at the app’s defaults, and repeats it step by
 step in a script with the same calls. The results are those the app
 shows for Run 1.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Henning-Winker/JABBA3" class="external-link">JABBA3</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://henning-winker.github.io/JABBA3App/">JABBA3App</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="setup">1. Setup<a class="anchor" aria-label="anchor" href="#setup"></a>
+<h2 id="data">1. Data<a class="anchor" aria-label="anchor" href="#data"></a>
 </h2>
 <div class="section level3">
-<h3 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
+<h3 id="data-1">Data<a class="anchor" aria-label="anchor" href="#data-1"></a>
 </h3>
 <p>The app’s example data are the bigeye catch and two longline CPUE
 indices with their log-scale standard errors, from the
@@ -128,14 +128,40 @@ indices with their log-scale standard errors, from the
 <span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">d.csv</span><span class="op">$</span><span class="va">catch</span>, <span class="va">d</span><span class="op">$</span><span class="va">catch</span>, check.attributes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 </div>
+</div>
+<div class="section level2">
+<h2 id="explore-data">2. Explore data<a class="anchor" aria-label="anchor" href="#explore-data"></a>
+</h2>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_data.html" class="external-link">jbplot_data</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></code></pre></div>
+<p><img src="jabba3app-02-user-guide_files/figure-html/explore-1.png" width="100%"></p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_indices.html" class="external-link">jbplot_indices</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></code></pre></div>
+<p><img src="jabba3app-02-user-guide_files/figure-html/explore-2.png" width="100%"></p>
+<p>The common trend and joint index of the <em>Index agreement</em> and
+<em>Joint index</em> tabs:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_trend.html" class="external-link">jb3_trend</a></span><span class="op">(</span><span class="va">bet</span><span class="op">$</span><span class="va">cpue</span>, <span class="va">bet</span><span class="op">$</span><span class="va">se</span>, type <span class="op">=</span> <span class="st">"relative"</span>, state <span class="op">=</span> <span class="st">"rw"</span>, variance.weighting <span class="op">=</span> <span class="st">"model"</span>,</span>
+<span>                run <span class="op">=</span> <span class="st">"common trend"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_trend.html" class="external-link">jbplot_trend</a></span><span class="op">(</span><span class="va">tr</span><span class="op">)</span></span></code></pre></div>
+<p><img src="jabba3app-02-user-guide_files/figure-html/trend-1.png" width="100%"></p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_qtable.html" class="external-link">jb3_qtable</a></span><span class="op">(</span><span class="va">tr</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       index    q  lci  uci log.se  n     years reference</span></span>
+<span><span class="co">#&gt; 1 JR2_early 1.00 1.00 1.00     NA 20 1959-1978      TRUE</span></span>
+<span><span class="co">#&gt; 2  JR2_late 2.36 1.55 3.59  0.215 39 1979-2017     FALSE</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="model-setup">3. Model setup<a class="anchor" aria-label="anchor" href="#model-setup"></a>
+</h2>
 <div class="section level3">
-<h3 id="life-history">Life history<a class="anchor" aria-label="anchor" href="#life-history"></a>
+<h3 id="priors-life-history">Priors: life history<a class="anchor" aria-label="anchor" href="#priors-life-history"></a>
 </h3>
 <p><em>Use example data</em> fills in approximate bigeye biology from
-the JABBA3 user guide (illustrative only). No fishery selectivity is
-entered, so the r prior comes from Leslie r / 2 (the app shows a warning
-that this is a rough conversion).</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+the JABBA3 user guide (illustrative only). <em>Calculate</em> gives
+Leslie r, the generation time, the age at maturity (the lag) and the
+suggested persistence:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lh</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>linf <span class="op">=</span> <span class="fl">217.3</span>, k <span class="op">=</span> <span class="fl">0.18</span>, t0 <span class="op">=</span> <span class="op">-</span><span class="fl">0.709</span>, M <span class="op">=</span> <span class="fl">0.35</span>, L50 <span class="op">=</span> <span class="fl">94.8</span>, L95 <span class="op">=</span> <span class="fl">105.8</span>,</span>
 <span>        a <span class="op">=</span> <span class="fl">2.396e-5</span>, b <span class="op">=</span> <span class="fl">2.9774</span>, s <span class="op">=</span> <span class="fl">0.8</span>, amax <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
 <span><span class="va">les</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_leslie.html" class="external-link">jb3_leslie</a></span><span class="op">(</span><span class="va">lh</span><span class="op">)</span></span>
@@ -145,68 +171,54 @@ that this is a rough conversion).</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Leslie.r <span class="op">=</span> <span class="va">les</span><span class="op">[[</span><span class="st">"r"</span><span class="op">]</span><span class="op">]</span>, GT <span class="op">=</span> <span class="va">les</span><span class="op">[[</span><span class="st">"gt"</span><span class="op">]</span><span class="op">]</span>, amat <span class="op">=</span> <span class="va">amat</span>, lag <span class="op">=</span> <span class="va">lag</span>, rho <span class="op">=</span> <span class="va">rho</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  Leslie.r        GT      amat       lag       rho </span></span>
 <span><span class="co">#&gt; 0.4267873 7.0529824 2.4752659 2.0000000 0.7300000</span></span></code></pre></div>
-<p>With SL50 and SL95 entered, the app uses the age-structured
-calculation instead, which also gives Bmsy/K:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">asem</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_asem_prior.html" class="external-link">jb3_asem_prior</a></span><span class="op">(</span><span class="va">lh</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>SL50 <span class="op">=</span> <span class="fl">90</span>, SL95 <span class="op">=</span> <span class="fl">110</span><span class="op">)</span>, state <span class="op">=</span> <span class="st">"EB"</span>,</span>
-<span>                       M.cv <span class="op">=</span> <span class="fl">0.3</span>, h.sd <span class="op">=</span> <span class="fl">0.064</span>, nsim <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">asem</span><span class="op">$</span><span class="va">draws</span><span class="op">$</span><span class="va">Hmsy</span><span class="op">)</span>; <span class="va">asem</span><span class="op">$</span><span class="va">BmsyK</span>; <span class="va">asem</span><span class="op">$</span><span class="va">r</span></span></code></pre></div>
 </div>
-</div>
-<div class="section level2">
-<h2 id="explore-data">2. Explore data<a class="anchor" aria-label="anchor" href="#explore-data"></a>
-</h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_data.html" class="external-link">jbplot_data</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></code></pre></div>
-<p><img src="jabba3app-02-user-guide_files/figure-html/explore-1.png" width="100%"></p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_indices.html" class="external-link">jbplot_indices</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></code></pre></div>
-<p><img src="jabba3app-02-user-guide_files/figure-html/explore-2.png" width="100%"></p>
-<p>The common trend and joint index of the <em>Index agreement</em> and
-<em>Joint index</em> tabs:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_trend.html" class="external-link">jb3_trend</a></span><span class="op">(</span><span class="va">bet</span><span class="op">$</span><span class="va">cpue</span>, <span class="va">bet</span><span class="op">$</span><span class="va">se</span>, type <span class="op">=</span> <span class="st">"relative"</span>, state <span class="op">=</span> <span class="st">"rw"</span>, variance.weighting <span class="op">=</span> <span class="st">"model"</span>,</span>
-<span>                run <span class="op">=</span> <span class="st">"common trend"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_trend.html" class="external-link">jbplot_trend</a></span><span class="op">(</span><span class="va">tr</span><span class="op">)</span></span></code></pre></div>
-<p><img src="jabba3app-02-user-guide_files/figure-html/trend-1.png" width="100%"></p>
+<div class="section level3">
+<h3 id="priors-shape-r-hmsy-and-process-error">Priors: shape, r, Hmsy and process error<a class="anchor" aria-label="anchor" href="#priors-shape-r-hmsy-and-process-error"></a>
+</h3>
+<p>The app’s defaults: Bmsy/K = 0.4 (Pella-Tomlinson, fixed), r = m ×
+Leslie r / 2 with a CV of 0.5, so that Hmsy = r / m = Leslie r / 2; the
+process error prior from Hmsy with σR = 0.5 (computed by JABBA3 when the
+model is built); K from r, one-sided with a CV of 1; and B1/K = 0.9 (CV
+0.25). CVs become log-scale SDs, sqrt(log(1 + CV^2)).</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_qtable.html" class="external-link">jb3_qtable</a></span><span class="op">(</span><span class="va">tr</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;       index    q  lci  uci log.se  n     years reference</span></span>
-<span><span class="co">#&gt; 1 JR2_early 1.00 1.00 1.00     NA 20 1959-1978      TRUE</span></span>
-<span><span class="co">#&gt; 2  JR2_late 2.36 1.55 3.59  0.215 39 1979-2017     FALSE</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="priors">3. Priors<a class="anchor" aria-label="anchor" href="#priors"></a>
-</h2>
-<p>The defaults: r from life history, r = Hmsy × m with the proxy Hmsy =
-Leslie r / 2 and m = 2 for the Schaefer shape (Bmsy/K = 0.5), K from r
-(<code>"half+r"</code>, scaled by the largest catch), B1/K = 0.9, and
-process error from the r prior with σR = 0.5.</p>
+<code class="sourceCode R"><span><span class="va">cv2ls</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cv</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cv</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">BmsyK</span> <span class="op">&lt;-</span> <span class="fl">0.4</span></span>
+<span><span class="va">r.med</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_fmsy2r.html" class="external-link">jb3_fmsy2r</a></span><span class="op">(</span><span class="va">les</span><span class="op">[[</span><span class="st">"r"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fl">2</span>, BmsyK <span class="op">=</span> <span class="va">BmsyK</span>, shape <span class="op">=</span> <span class="st">"pella"</span><span class="op">)</span>   <span class="co"># r = m x Hmsy</span></span>
+<span><span class="va">r.prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">r.med</span>, <span class="fu">cv2ls</span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">pr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_priors.html" class="external-link">jb3_priors</a></span><span class="op">(</span><span class="va">d</span>, r <span class="op">=</span> <span class="va">r.prior</span>, K <span class="op">=</span> <span class="st">"half+r"</span>, K.cv <span class="op">=</span> <span class="fl">1</span>, sigR <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="va">m</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">m</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="va">BmsyK</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0001</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">root</span>  <span class="co"># shape m for Bmsy/K</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>r <span class="op">=</span> <span class="va">r.med</span>, m <span class="op">=</span> <span class="va">m</span>, Hmsy <span class="op">=</span> <span class="va">r.med</span> <span class="op">/</span> <span class="va">m</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         r         m      Hmsy </span></span>
+<span><span class="co">#&gt; 0.2535362 1.1881129 0.2133940</span></span>
+<span><span class="fl">0.5</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="fl">0.9</span> <span class="op">*</span> <span class="va">r.med</span> <span class="op">/</span> <span class="va">m</span>, <span class="fl">1.15</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1.96</span> <span class="op">*</span> <span class="fl">0.3</span><span class="op">)</span>                    <span class="co"># process error prior median</span></span>
+<span><span class="co">#&gt; [1] 0.172886</span></span></code></pre></div>
+<p>With a CV on the shape (<em>Uncertainty: With CV</em>), the shape is
+estimated with a lognormal prior on m, here for Schaefer:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">BmsyK</span> <span class="op">&lt;-</span> <span class="fl">0.5</span></span>
-<span><span class="va">Hmsy</span> <span class="op">&lt;-</span> <span class="va">les</span><span class="op">[[</span><span class="st">"r"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fl">2</span>                                                  <span class="co"># Hmsy proxy</span></span>
-<span><span class="va">r.prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_fmsy2r.html" class="external-link">jb3_fmsy2r</a></span><span class="op">(</span><span class="va">Hmsy</span>, BmsyK <span class="op">=</span> <span class="va">BmsyK</span>, shape <span class="op">=</span> <span class="st">"schaefer"</span><span class="op">)</span>, <span class="fl">0.5</span><span class="op">)</span></span>
-<span><span class="va">pr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_priors.html" class="external-link">jb3_priors</a></span><span class="op">(</span><span class="va">d</span>, r <span class="op">=</span> <span class="va">r.prior</span>, K <span class="op">=</span> <span class="st">"half+r"</span>, sigR <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
-<span><span class="va">r.prior</span></span>
-<span><span class="co">#&gt; [1] 0.4267873 0.5000000</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_kr.html" class="external-link">jb3_kr</a></span><span class="op">(</span>r <span class="op">=</span> <span class="va">r.prior</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>   <span class="co"># K as a multiple of the largest catch</span></span>
-<span><span class="co">#&gt;   median   log.sd </span></span>
-<span><span class="co">#&gt; 4.994135 0.550000</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">pr.m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_priors.html" class="external-link">jb3_priors</a></span><span class="op">(</span><span class="va">d</span>, r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_fmsy2r.html" class="external-link">jb3_fmsy2r</a></span><span class="op">(</span><span class="va">les</span><span class="op">[[</span><span class="st">"r"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fl">2</span>, BmsyK <span class="op">=</span> <span class="fl">0.5</span>, shape <span class="op">=</span> <span class="st">"pella"</span><span class="op">)</span>, <span class="fu">cv2ls</span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                   K <span class="op">=</span> <span class="st">"half+r"</span>, m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fu">cv2ls</span><span class="op">(</span><span class="fl">0.3</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit.m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jabba3.html" class="external-link">jabba3</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">pr.m</span>, <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_model.html" class="external-link">jb3_model</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="st">"pella"</span>, BmsyK <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>A status prior (<em>Add prior</em>), for example B/Bmsy = 1 in 2010
 with a CV of 0.2:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pr.st</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_priors.html" class="external-link">jb3_priors</a></span><span class="op">(</span><span class="va">d</span>, r <span class="op">=</span> <span class="va">r.prior</span>, K <span class="op">=</span> <span class="st">"half+r"</span>, sigR <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>                    status <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_bprior.html" class="external-link">jb3_bprior</a></span><span class="op">(</span><span class="fl">1</span>, cv <span class="op">=</span> <span class="fl">0.2</span>, year <span class="op">=</span> <span class="fl">2010</span>, type <span class="op">=</span> <span class="st">"bbmsy"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="model-settings">4. Model settings<a class="anchor" aria-label="anchor" href="#model-settings"></a>
-</h2>
-<p>Standard JABBA (the app’s default): Schaefer shape, no lag,
-independent process error, catch error on (SD 0.1), additive index
-error.</p>
+<div class="section level3">
+<h3 id="settings">Settings<a class="anchor" aria-label="anchor" href="#settings"></a>
+</h3>
+<p>Standard JABBA (the app’s default): no lag, independent process
+error, catch error on (SD 0.1), additive observation error with an extra
+SD estimated for each index:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_model.html" class="external-link">jb3_model</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="st">"schaefer"</span>, BmsyK <span class="op">=</span> <span class="va">BmsyK</span>, lag <span class="op">=</span> <span class="fl">0</span>, rho <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>                catch.error <span class="op">=</span> <span class="cn">TRUE</span>, sdc <span class="op">=</span> <span class="fl">0.1</span>, obs.error <span class="op">=</span> <span class="st">"additive"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">mo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_model.html" class="external-link">jb3_model</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="st">"pella"</span>, BmsyK <span class="op">=</span> <span class="va">BmsyK</span>, lag <span class="op">=</span> <span class="fl">0</span>, rho <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>                catch.error <span class="op">=</span> <span class="cn">TRUE</span>, sdc <span class="op">=</span> <span class="fl">0.1</span>, obs.error <span class="op">=</span> <span class="st">"additive"</span>, sdi.est <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>The other observation-error options: input SEs only
+(<code>sdi.est = FALSE</code>), a minimum observation SD
+(<code>se.min = 0.2</code>), and the SPiCT form with a prior on sdi
+(<code>obs.error = "spict"</code> with
+<code>jb3_priors(sdi = c(0.2, cv2ls(0.5), 1))</code>).</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="run-model">Run model<a class="anchor" aria-label="anchor" href="#run-model"></a>
@@ -217,7 +229,7 @@ error.</p>
 <span><span class="co">#&gt; [1] "ok"</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="model-results">5. Model results<a class="anchor" aria-label="anchor" href="#model-results"></a>
+<h2 id="model-results">4. Model results<a class="anchor" aria-label="anchor" href="#model-results"></a>
 </h2>
 <p>The summary plot of the <em>Summary</em> tab, then the <em>Fit and
 production</em> and <em>Tables</em> tabs:</p>
@@ -233,35 +245,35 @@ production</em> and <em>Tables</em> tabs:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_partable.html" class="external-link">jb3_partable</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      run           par          est          lci          uci         cv</span></span>
-<span><span class="co">#&gt; 1  Run 1             K 9.237188e+05 5.293395e+05 1.611927e+06 0.28407026</span></span>
-<span><span class="co">#&gt; 2  Run 1             r 4.031963e-01 2.193283e-01 7.412052e-01 0.31063978</span></span>
-<span><span class="co">#&gt; 3  Run 1             m 2.000000e+00           NA           NA         NA</span></span>
-<span><span class="co">#&gt; 4  Run 1        Bmsy/K 5.000000e-01           NA           NA         NA</span></span>
-<span><span class="co">#&gt; 5  Run 1          Bmsy 4.618594e+05 2.646697e+05 8.059633e+05 0.28407026</span></span>
-<span><span class="co">#&gt; 6  Run 1          Fmsy 2.015982e-01 1.096641e-01 3.706026e-01 0.31063978</span></span>
-<span><span class="co">#&gt; 7  Run 1           MSY 9.311001e+04 7.907399e+04 1.096375e+05 0.08336618</span></span>
-<span><span class="co">#&gt; 8  Run 1          B1/K 8.977683e-01 5.536371e-01 1.455806e+00 0.24663400</span></span>
-<span><span class="co">#&gt; 9  Run 1    sigma.proc 9.476392e-02 6.368454e-02 1.410107e-01 0.20277906</span></span>
+<span><span class="co">#&gt; 1  Run 1             K 1.075711e+06 6.445323e+05 1.795338e+06 0.26133256</span></span>
+<span><span class="co">#&gt; 2  Run 1             r 2.354694e-01 1.337116e-01 4.146675e-01 0.28872247</span></span>
+<span><span class="co">#&gt; 3  Run 1             m 1.188115e+00           NA           NA         NA</span></span>
+<span><span class="co">#&gt; 4  Run 1        Bmsy/K 4.000000e-01           NA           NA         NA</span></span>
+<span><span class="co">#&gt; 5  Run 1          Bmsy 4.302842e+05 2.578129e+05 7.181352e+05 0.26133256</span></span>
+<span><span class="co">#&gt; 6  Run 1          Fmsy 1.981874e-01 1.125409e-01 3.490130e-01 0.28872247</span></span>
+<span><span class="co">#&gt; 7  Run 1           MSY 8.527692e+04 7.274138e+04 9.997272e+04 0.08111913</span></span>
+<span><span class="co">#&gt; 8  Run 1          B1/K 8.899187e-01 5.498706e-01 1.440257e+00 0.24563624</span></span>
+<span><span class="co">#&gt; 9  Run 1    sigma.proc 9.059814e-02 6.020499e-02 1.363346e-01 0.20850940</span></span>
 <span><span class="co">#&gt; 10 Run 1           rho 0.000000e+00           NA           NA         NA</span></span>
-<span><span class="co">#&gt; 11 Run 1            q1 1.166576e-06 6.349548e-07 2.143303e-06 0.31034424</span></span>
-<span><span class="co">#&gt; 12 Run 1            q2 1.940843e-06 1.073750e-06 3.508146e-06 0.30202300</span></span>
-<span><span class="co">#&gt; 13 Run 1          sdi1 5.054984e-02 1.645553e-02 1.552844e-01 0.57260127</span></span>
-<span><span class="co">#&gt; 14 Run 1          sdi2 4.407674e-02 1.665326e-02 1.166594e-01 0.49659496</span></span>
-<span><span class="co">#&gt; 15 Run 1 B/Bmsy (2017) 6.567410e-01 4.678505e-01 9.218944e-01 0.17303109</span></span>
-<span><span class="co">#&gt; 16 Run 1 F/Fmsy (2017) 1.258922e+00 8.229597e-01 1.925835e+00 0.21688976</span></span>
-<span><span class="co">#&gt; 17 Run 1    B/K (2017) 3.283705e-01 2.339253e-01 4.609472e-01 0.17303109</span></span></code></pre></div>
+<span><span class="co">#&gt; 11 Run 1            q1 9.978857e-07 5.556106e-07 1.792219e-06 0.29876079</span></span>
+<span><span class="co">#&gt; 12 Run 1            q2 1.827073e-06 1.024416e-06 3.258632e-06 0.29520007</span></span>
+<span><span class="co">#&gt; 13 Run 1          sdi1 5.008976e-02 1.645768e-02 1.524507e-01 0.56786971</span></span>
+<span><span class="co">#&gt; 14 Run 1          sdi2 4.406166e-02 1.665215e-02 1.165873e-01 0.49645438</span></span>
+<span><span class="co">#&gt; 15 Run 1 B/Bmsy (2017) 7.491770e-01 5.200232e-01 1.079310e+00 0.18627648</span></span>
+<span><span class="co">#&gt; 16 Run 1 F/Fmsy (2017) 1.204962e+00 7.688561e-01 1.888434e+00 0.22923450</span></span>
+<span><span class="co">#&gt; 17 Run 1    B/K (2017) 2.996708e-01 2.080093e-01 4.317240e-01 0.18627648</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="check-the-fit">6. Check the fit<a class="anchor" aria-label="anchor" href="#check-the-fit"></a>
+<h2 id="check-the-fit">5. Check the fit<a class="anchor" aria-label="anchor" href="#check-the-fit"></a>
 </h2>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_convergence.html" class="external-link">jb3_convergence</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                       check    value pass</span></span>
 <span><span class="co">#&gt; 1            optimiser code 0.00e+00 TRUE</span></span>
-<span><span class="co">#&gt; 2              max gradient 1.49e-11 TRUE</span></span>
+<span><span class="co">#&gt; 2              max gradient 2.00e-11 TRUE</span></span>
 <span><span class="co">#&gt; 3 Hessian positive definite 1.00e+00 TRUE</span></span>
 <span><span class="co">#&gt; 4           standard errors 1.00e+00 TRUE</span></span>
-<span><span class="co">#&gt; 5          Newton decrement 3.01e-23 TRUE</span></span>
+<span><span class="co">#&gt; 5          Newton decrement 6.33e-23 TRUE</span></span>
 <span><span class="co">#&gt;                                                                                    meaning</span></span>
 <span><span class="co">#&gt; 1                                                          nlminb reported convergence (0)</span></span>
 <span><span class="co">#&gt; 2                                       largest absolute gradient at the optimum (&lt; 0.001)</span></span>
@@ -273,11 +285,11 @@ production</em> and <em>Tables</em> tabs:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_diags.html" class="external-link">jb3_diags</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       index  n       RMSE      SDNR runs.p out.3sig    bias.p  LjungBox.p</span></span>
-<span><span class="co">#&gt; 1 JR2_early 20 0.09814550 0.5775617  0.011        0 0.9929669 0.526034191</span></span>
-<span><span class="co">#&gt; 2  JR2_late 39 0.09549464 0.5847953  0.003        0 0.9710032 0.002536553</span></span>
-<span><span class="co">#&gt;   Shapiro.p flag</span></span>
-<span><span class="co">#&gt; 1 0.2731762 TRUE</span></span>
-<span><span class="co">#&gt; 2 0.4630292 TRUE</span></span>
+<span><span class="co">#&gt; 1 JR2_early 20 0.09635549 0.5584203  0.106        0 0.7234448 0.662329372</span></span>
+<span><span class="co">#&gt; 2  JR2_late 39 0.09390813 0.5717921  0.003        0 0.8406524 0.001676375</span></span>
+<span><span class="co">#&gt;   Shapiro.p  flag</span></span>
+<span><span class="co">#&gt; 1 0.1105697 FALSE</span></span>
+<span><span class="co">#&gt; 2 0.7170649  TRUE</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_priorpost.html" class="external-link">jbplot_priorpost</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 <p><img src="jabba3app-02-user-guide_files/figure-html/checks-2.png" width="100%"></p>
 <p>Retrospective analysis and hindcast cross-validation. The app runs
@@ -291,10 +303,10 @@ nearly the same MASE:</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rt</span><span class="op">$</span><span class="va">rho</span></span>
 <span><span class="co">#&gt;         quant         rho</span></span>
-<span><span class="co">#&gt; B           B -0.04349759</span></span>
-<span><span class="co">#&gt; B/Bmsy B/Bmsy -0.03987765</span></span>
-<span><span class="co">#&gt; F           F  0.05457520</span></span>
-<span><span class="co">#&gt; F/Fmsy F/Fmsy  0.06329924</span></span>
+<span><span class="co">#&gt; B           B -0.02980447</span></span>
+<span><span class="co">#&gt; B/Bmsy B/Bmsy -0.03568972</span></span>
+<span><span class="co">#&gt; F           F  0.03735214</span></span>
+<span><span class="co">#&gt; F/Fmsy F/Fmsy  0.05896584</span></span>
 <span><span class="va">hc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_hindcast.html" class="external-link">jb3_hindcast</a></span><span class="op">(</span><span class="va">fit</span>, n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_hcxval.html" class="external-link">jbplot_hcxval</a></span><span class="op">(</span><span class="va">hc</span>, nyears <span class="op">=</span> <span class="va">hc</span><span class="op">$</span><span class="va">n</span><span class="op">)</span></span></code></pre></div>
 <p><img src="jabba3app-02-user-guide_files/figure-html/retro-2.png" width="100%"></p>
@@ -302,16 +314,16 @@ nearly the same MASE:</p>
 <code class="sourceCode R"><span><span class="va">hc</span><span class="op">$</span><span class="va">mase</span></span>
 <span><span class="co">#&gt;               index     MASE MASE.adj    MAE.PR  MAE.base n.eval</span></span>
 <span><span class="co">#&gt; JR2_early JR2_early       NA       NA        NA        NA      0</span></span>
-<span><span class="co">#&gt; JR2_late   JR2_late 1.337386 1.337386 0.1837471 0.1373927      5</span></span></code></pre></div>
+<span><span class="co">#&gt; JR2_late   JR2_late 1.200827 1.200827 0.1649849 0.1373927      5</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="compare-runs">7. Compare runs<a class="anchor" aria-label="anchor" href="#compare-runs"></a>
+<h2 id="compare-runs">6. Compare runs<a class="anchor" aria-label="anchor" href="#compare-runs"></a>
 </h2>
 <p>Run 2 with the <em>Recommended</em> starting point (the lag at the
 age at maturity and persistent process error), the other settings
 unchanged:</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mo2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_model.html" class="external-link">jb3_model</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="st">"schaefer"</span>, BmsyK <span class="op">=</span> <span class="va">BmsyK</span>, lag <span class="op">=</span> <span class="va">lag</span>, rho <span class="op">=</span> <span class="va">rho</span>,</span>
+<code class="sourceCode R"><span><span class="va">mo2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_model.html" class="external-link">jb3_model</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="st">"pella"</span>, BmsyK <span class="op">=</span> <span class="va">BmsyK</span>, lag <span class="op">=</span> <span class="va">lag</span>, rho <span class="op">=</span> <span class="va">rho</span>,</span>
 <span>                 catch.error <span class="op">=</span> <span class="cn">TRUE</span>, sdc <span class="op">=</span> <span class="fl">0.1</span>, obs.error <span class="op">=</span> <span class="st">"additive"</span><span class="op">)</span></span>
 <span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jabba3.html" class="external-link">jabba3</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">pr</span>, <span class="va">mo2</span>, ndraws <span class="op">=</span> <span class="fl">1000</span>, run <span class="op">=</span> <span class="st">"Run 2"</span><span class="op">)</span></span>
 <span><span class="va">fits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>`Run 1` <span class="op">=</span> <span class="va">fit</span>, `Run 2` <span class="op">=</span> <span class="va">fit2</span><span class="op">)</span></span>
@@ -325,7 +337,7 @@ unchanged:</p>
 <p><img src="jabba3app-02-user-guide_files/figure-html/ensemble-1.png" width="100%"></p>
 </div>
 <div class="section level2">
-<h2 id="stock-status">8. Stock status<a class="anchor" aria-label="anchor" href="#stock-status"></a>
+<h2 id="stock-status">7. Stock status<a class="anchor" aria-label="anchor" href="#stock-status"></a>
 </h2>
 <p>The advice trajectories with the threshold and limit, and the Kobe
 plot in the final year:</p>
@@ -337,7 +349,7 @@ plot in the final year:</p>
 <p><img src="jabba3app-02-user-guide_files/figure-html/kobe-1.png" width="100%"></p>
 </div>
 <div class="section level2">
-<h2 id="forecast">9. Forecast<a class="anchor" aria-label="anchor" href="#forecast"></a>
+<h2 id="forecast">8. Forecast<a class="anchor" aria-label="anchor" href="#forecast"></a>
 </h2>
 <p>Projections at 0 to 1.25 × Fmsy for ten years, the Kobe II matrix
 (ICCAT style), and catch advice from a harvest control rule with the
@@ -350,27 +362,27 @@ target at Fmsy, the trigger at 0.5 Bmsy and the limit at 0.3 Bmsy:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_kobematrix.html" class="external-link">jb3_kobematrix</a></span><span class="op">(</span><span class="va">pj</span>, what <span class="op">=</span> <span class="st">"all"</span>, percent <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; a) Probability that F &lt; Fmsy (%)</span></span>
 <span><span class="co">#&gt;  F/Fmsy 2018 2019 2020 2021 2022 2023 2024 2025 2026 2027</span></span>
-<span><span class="co">#&gt;    0.00   18  100  100  100  100  100  100  100  100  100</span></span>
-<span><span class="co">#&gt;    0.50   18  100  100  100  100  100  100  100  100  100</span></span>
-<span><span class="co">#&gt;    0.75   18  100  100  100  100  100  100  100  100  100</span></span>
-<span><span class="co">#&gt;    1.00   18  100  100  100  100  100  100  100  100  100</span></span>
-<span><span class="co">#&gt;    1.25   18    0    0    0    0    0    0    0    0    0</span></span>
+<span><span class="co">#&gt;    0.00   22  100  100  100  100  100  100  100  100  100</span></span>
+<span><span class="co">#&gt;    0.50   22  100  100  100  100  100  100  100  100  100</span></span>
+<span><span class="co">#&gt;    0.75   22  100  100  100  100  100  100  100  100  100</span></span>
+<span><span class="co">#&gt;    1.00   22  100  100  100  100  100  100  100  100  100</span></span>
+<span><span class="co">#&gt;    1.25   22    0    0    0    0    0    0    0    0    0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; b) Probability that B &gt; Bmsy (%)</span></span>
 <span><span class="co">#&gt;  F/Fmsy 2018 2019 2020 2021 2022 2023 2024 2025 2026 2027</span></span>
-<span><span class="co">#&gt;    0.00    3    8   30   58   80   91   95   98   99   99</span></span>
-<span><span class="co">#&gt;    0.50    3    8   20   36   52   68   78   85   89   91</span></span>
-<span><span class="co">#&gt;    0.75    3    8   14   22   32   44   53   62   67   73</span></span>
-<span><span class="co">#&gt;    1.00    3    8    9   13   15   19   22   24   28   31</span></span>
-<span><span class="co">#&gt;    1.25    3    8    6    6    5    4    3    4    5    4</span></span>
+<span><span class="co">#&gt;    0.00   13   18   46   73   89   95   98   99  100  100</span></span>
+<span><span class="co">#&gt;    0.50   13   18   33   51   67   78   87   92   93   95</span></span>
+<span><span class="co">#&gt;    0.75   13   18   26   37   47   58   63   71   78   79</span></span>
+<span><span class="co">#&gt;    1.00   13   18   19   22   23   27   30   33   35   38</span></span>
+<span><span class="co">#&gt;    1.25   13   18   13   10    8    8    7    6    6    6</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; c) Probability that F &lt; Fmsy and B &gt; Bmsy (%)</span></span>
 <span><span class="co">#&gt;  F/Fmsy 2018 2019 2020 2021 2022 2023 2024 2025 2026 2027</span></span>
-<span><span class="co">#&gt;    0.00    3    8   30   58   80   91   95   98   99   99</span></span>
-<span><span class="co">#&gt;    0.50    3    8   20   36   52   68   78   85   89   91</span></span>
-<span><span class="co">#&gt;    0.75    3    8   14   22   32   44   53   62   67   73</span></span>
-<span><span class="co">#&gt;    1.00    3    8    9   13   15   19   22   24   28   31</span></span>
-<span><span class="co">#&gt;    1.25    3    0    0    0    0    0    0    0    0    0</span></span>
+<span><span class="co">#&gt;    0.00   12   18   46   73   89   95   98   99  100  100</span></span>
+<span><span class="co">#&gt;    0.50   12   18   33   51   67   78   87   92   93   95</span></span>
+<span><span class="co">#&gt;    0.75   12   18   26   37   47   58   63   71   78   79</span></span>
+<span><span class="co">#&gt;    1.00   12   18   19   22   23   27   30   33   35   38</span></span>
+<span><span class="co">#&gt;    1.25   12    0    0    0    0    0    0    0    0    0</span></span>
 <span><span class="va">adv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_advice.html" class="external-link">jb3_advice</a></span><span class="op">(</span><span class="va">fit</span>, imp.years <span class="op">=</span> <span class="fl">1</span>, imp <span class="op">=</span> <span class="st">"Fsq"</span>, ftgt <span class="op">=</span> <span class="fl">1</span>, btrigger <span class="op">=</span> <span class="fl">0.5</span>, blim <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_advicecatch.html" class="external-link">jbplot_advicecatch</a></span><span class="op">(</span><span class="va">adv</span><span class="op">)</span></span></code></pre></div>
 <p><img src="jabba3app-02-user-guide_files/figure-html/forecast-2.png" width="100%"></p>

@@ -145,13 +145,18 @@ preview_text <- function(df) {
 # ---- life history -----------------------------------------------------------
 
 lh_ids <- c(linf = "lh_linf", k = "lh_k", t0 = "lh_t0", M = "lh_M", L50 = "lh_L50", L95 = "lh_L95",
-            a = "lh_a", b = "lh_b", s = "lh_h", amax = "lh_amax", SL50 = "lh_SL50", SL95 = "lh_SL95")
+            a = "lh_a", b = "lh_b", s = "lh_h", amax = "lh_amax")
+
+# Fill the life-history inputs from a named vector (example data or an uploaded template)
+set_lh_inputs <- function(session, lh) {
+  for (nm in names(lh_ids)) if (nm %in% names(lh) && !is.na(lh[[nm]])) updateNumericInput(session, lh_ids[[nm]], value = unname(lh[[nm]]))
+}
 
 # Approximate bigeye biology from the JABBA3 user guide (Selex chapter); illustrative only
 example_lh <- function() {
   Lb <- function(a) 217.3 * (1 - exp(-0.18 * (a + 0.709)))
   c(linf = 217.3, k = 0.18, t0 = -0.709, M = 0.35, L50 = round((Lb(2) + Lb(3)) / 2, 1), L95 = round(Lb(3), 1),
-    a = 2.396e-5, b = 2.9774, s = 0.8, amax = 15, SL50 = NA, SL95 = NA)
+    a = 2.396e-5, b = 2.9774, s = 0.8, amax = 15)
 }
 
 # Read an uploaded life-history csv: either two columns (parameter, value) or one row with a column per parameter.
@@ -161,7 +166,7 @@ read_lh_upload <- function(path) {
   alias <- list(linf = c("linf", "l_inf", "loo", "linfinity"), k = c("k", "vbk", "vb_k"), t0 = c("t0", "to"),
                 M = c("m", "natural_mortality", "natmort"), L50 = c("l50", "lmat", "l_50"), L95 = c("l95", "l_95"),
                 a = c("a", "lwa", "lw_a"), b = c("b", "lwb", "lw_b"), s = c("h", "s", "steepness"),
-                amax = c("amax", "tmax", "max_age", "maxage"), SL50 = c("sl50", "s50", "sel50"), SL95 = c("sl95", "s95", "sel95"))
+                amax = c("amax", "tmax", "max_age", "maxage"))
   low <- tolower(trimws(names(df)))
   if (any(low %in% c("parameter", "param", "name")) && any(low %in% c("value", "estimate", "val"))) {
     pc <- names(df)[match(TRUE, low %in% c("parameter", "param", "name"))]
@@ -185,8 +190,6 @@ lh_warnings <- function(lh) {
   if (!anyNA(lh[c("L50", "L95")]) && lh[["L95"]] <= lh[["L50"]]) w <- c(w, "L95 should be above L50.")
   if (!is.na(lh[["b"]]) && (lh[["b"]] < 2 || lh[["b"]] > 4)) w <- c(w, "b (weight-length) is usually about 2 to 4. Check the value and its units.")
   if (!is.na(lh[["s"]]) && (lh[["s"]] <= 0.2 || lh[["s"]] >= 1)) w <- c(w, "Steepness must be between 0.2 and 1.")
-  if (xor(is.na(lh[["SL50"]]), is.na(lh[["SL95"]]))) w <- c(w, "Enter both SL50 and SL95, or neither.")
-  if (!anyNA(lh[c("SL50", "SL95")]) && lh[["SL95"]] <= lh[["SL50"]]) w <- c(w, "SL95 should be above SL50.")
   w
 }
 
@@ -196,45 +199,38 @@ age_at_maturity <- function(lh) {
   t0 - log(1 - lh[["L50"]] / lh[["linf"]]) / lh[["k"]]
 }
 
-# Values derived from life history (run by the Calculate button in Setup).
-# Returns list(lh, leslie, amat, lag, gt, rho, asem, err)
+# Values derived from life history (run by the Calculate button in Model setup > Priors).
+# Returns list(lh, leslie, amat, lag, gt, rho, err)
 derive_lh <- function(lh) {
   base <- lh[c("linf", "k", "t0", "M", "L50", "L95", "a", "b", "s", "amax")]
   base <- base[!is.na(base)]
   les <- tryCatch(jb3_leslie(base), error = function(e) e)
   if (inherits(les, "error")) return(list(err = paste("Life-history calculation failed:", conditionMessage(les))))
   amat <- age_at_maturity(lh)
-  out <- list(lh = lh, leslie = les, amat = amat, lag = max(0, round(amat)), gt = les[["gt"]],
-              rho = jb3_rho_gt(les[["gt"]]), asem = NULL, asem_err = NULL)
-  if (!anyNA(lh[c("SL50", "SL95")])) {
-    # Age-structured productivity prior (the guide's preferred method). M.cv and h.sd as in the package example.
-    a <- tryCatch(jb3_asem_prior(base, c(SL50 = lh[["SL50"]], SL95 = lh[["SL95"]]), state = "EB",
-                                 M.cv = 0.3, h.sd = 0.064, nsim = 200),
-                  error = function(e) e)
-    if (inherits(a, "error")) out$asem_err <- conditionMessage(a) else out$asem <- a
-  }
-  out
+  list(lh = lh, leslie = les, amat = amat, lag = max(0, round(amat)), gt = les[["gt"]], rho = jb3_rho_gt(les[["gt"]]))
 }
 
-# Harvest rate at MSY from life history: the age-structured median with
-# selectivity, else the proxy Leslie r / 2
-hmsy_lh <- function(lhd) {
-  if (!is.null(lhd$asem)) stats::median(lhd$asem$draws$Hmsy) else lhd$leslie[["r"]] / 2
+# ---- shape, r and Hmsy -------------------------------------------------------
+
+# CV <-> log-scale SD of a lognormal prior
+cv2ls <- function(cv) sqrt(log(1 + cv^2))
+ls2cv <- function(ls) sqrt(exp(ls^2) - 1)
+
+# Pella-Tomlinson shape m for a given Bmsy/K (Bmsy/K = m^(1/(1 - m)); Fox m = 1, Schaefer m = 2)
+m_from_bk <- function(bk) {
+  if (!is.finite(bk) || bk <= 0 || bk >= 1) return(NA_real_)
+  if (abs(bk - exp(-1)) < 1e-4) return(1)
+  f <- function(m) m^(1 / (1 - m)) - bk
+  if (bk < exp(-1)) stats::uniroot(f, c(1e-4, 1 - 1e-8))$root else stats::uniroot(f, c(1 + 1e-8, 200))$root
 }
 
-# r prior (median, log-scale SD) from life history for a given production shape:
-# r = Hmsy x m, where m is the shape factor for Bmsy/K (jb3_fmsy2r)
-r_prior_lh <- function(lhd, shape, BmsyK) {
-  if (!is.null(lhd$asem)) {
-    a <- lhd$asem
-    lsd <- a$r[["log.sd"]]
-    if (!is.finite(lsd) || lsd <= 0) lsd <- 0.5
-    if (shape == "pella" && isTRUE(abs(BmsyK - a$BmsyK) < 1e-6)) return(c(unname(a$r[["median"]]), lsd))
-    H <- stats::median(a$draws$Hmsy)
-    return(c(jb3_fmsy2r(H, BmsyK = BmsyK, shape = shape), lsd))
-  }
-  c(jb3_fmsy2r(lhd$leslie[["r"]] / 2, BmsyK = BmsyK, shape = shape), 0.5)
-}
+# r prior median from life history for a shape: r = m x Hmsy, with Hmsy approximated by Leslie r / 2
+# (Fmsy ~ rmax / 2; JABBA3 manuscript, Appendix A)
+r_from_lh <- function(lhd, shape, BmsyK) jb3_fmsy2r(lhd$leslie[["r"]] / 2, BmsyK = BmsyK, shape = shape)
+
+# Process error SD prior from Hmsy (JABBA3 "fishlife" prior): sigma_LH = sigR x min(0.9 Hmsy, 1.15) placed at
+# the 2.5th percentile of a lognormal with log-SD ls (0.3 by default), so the median is sigma_LH x exp(1.96 ls)
+sdb_from_hmsy <- function(H, sigR, ls = 0.3, pct = 0.025) sigR * pmin(0.9 * H, 1.15) * exp(stats::qnorm(1 - pct) * ls)
 
 # ---- small UI pieces -------------------------------------------------------
 
@@ -248,13 +244,13 @@ mini_box <- function(label, value, sub = NULL) {
   div(class = "minibox", div(class = "lab", label), div(class = "val", value), if (!is.null(sub)) div(class = "sub", sub))
 }
 
-fmt <- function(x, d = 3) if (is.null(x) || !is.finite(x)) "-" else format(signif(x, d), big.mark = " ")
+fmt <- function(x, d = 3) if (is.null(x) || length(x) != 1 || !is.finite(x)) "-" else format(signif(x, d), big.mark = " ", scientific = FALSE)
 
 # Message shown by outputs that need data or a run
-require_data <- function(rv) validate(need(!is.null(rv$long), "Load data in Setup first."))
+require_data <- function(rv) validate(need(!is.null(rv$long), "Load data in step 1 first."))
 
 step_empty <- function(rv, run_text = "Run the model first, using the Run model button in the left panel.") {
-  if (is.null(rv$long)) div(class = "infobox", "Load data in Setup first.")
+  if (is.null(rv$long)) div(class = "infobox", "Load data in step 1 first.")
   else if (!length(rv$runs)) div(class = "infobox", run_text)
 }
 
@@ -296,7 +292,7 @@ diff_text <- function(prev, now) {
   lab <- c(data = "Data", joint = "Joint index", lh = "Life-history values", r = "r prior", K = "K prior",
            b1 = "Starting biomass prior", sdb = "Process error prior", status = "Status priors",
            start = "Starting point", shape = "Shape", BmsyK = "Bmsy/K", lag = "Lag", rho = "Persistence",
-           cerr = "Catch error", obs = "Index error form", ndraws = "Draws", adv = "Advanced options")
+           cerr = "Catch error", obs = "Observation error", ndraws = "Draws", adv = "Advanced options")
   out <- character(0)
   for (k in names(lab)) if (!identical(prev[[k]], now[[k]])) out <- c(out, lab[[k]])
   if (length(out)) paste("Changed:", paste(out, collapse = ", ")) else "No settings changed"
@@ -376,7 +372,7 @@ rplot <- function(id, expr, ...) {
 make_reactives <- function(input, rv) {
   r <- list()
 
-  # Life-history values typed in Setup
+  # Life-history values typed in Model setup > Priors
   r$lh <- reactive(vapply(lh_ids, function(id) num_or_na(input[[id]]), numeric(1)))
 
   # Are the derived values up to date with the typed values?
@@ -395,19 +391,42 @@ make_reactives <- function(input, rv) {
     jb3_data(p$catch, p$cpue, p$se, stock = if (nzchar(nm)) nm else "stock")
   })
 
-  # ---- model settings ----
-  r$shape <- reactive(input$mo_shape %||% "schaefer")
+  # ---- production shape (Model setup > Priors) ----
+  # Bmsy/K choice: 0.4 (default, Pella-Tomlinson), Schaefer (0.5), Fox (0.37) or entered
+  r$bk_choice <- reactive(input$pr_bk %||% "0.4")
+  r$shape <- reactive({
+    ch <- r$bk_choice()
+    if (ch == "schaefer" && !r$m_est()) "schaefer" else if (ch == "fox") "fox" else "pella"
+  })
+  r$BmsyK <- reactive(switch(r$bk_choice(), "0.4" = 0.4, schaefer = 0.5, fox = exp(-1),
+                             manual = num_or_na(input$pr_bk_val)))
+  r$m <- reactive(if (r$bk_choice() == "fox") 1 else m_from_bk(r$BmsyK()))
+  # Uncertainty on the shape: a lognormal prior on m (jb3_priors(m = )); not for Fox (m = 1 is the limit)
+  r$m_est <- reactive(identical(input$pr_bk_unc, "cv") && r$bk_choice() != "fox")
+  r$m_cv <- reactive(num_or_na(input$pr_bk_cv %||% 0.3))
 
-  r$BmsyK <- reactive({
-    s <- r$shape()
-    if (s == "schaefer") return(0.5)
-    if (s == "fox") return(exp(-1))
-    src <- input$mo_bk_src %||% "lh"
-    if (src == "manual") return(num_or_na(input$mo_bk))
-    if (src == "lh" && r$lhd_ok() && !is.null(rv$lhd$asem)) return(rv$lhd$asem$BmsyK)
-    0.4
+  # ---- r and Hmsy ----
+  r$r_src <- reactive(input$pr_r_src %||% "lh")
+  r$r_med <- reactive({
+    if (r$r_src() == "manual") return(num_or_na(input$pr_r_med))
+    if (!r$lhd_ok() || !is.finite(r$BmsyK())) return(NA_real_)
+    r_from_lh(rv$lhd, if (r$shape() == "fox") "fox" else "pella", r$BmsyK())
+  })
+  r$r_cv <- reactive(num_or_na(input$pr_r_cv %||% 0.5))
+  r$r_prior <- reactive(c(r$r_med(), cv2ls(r$r_cv())))
+  # Harvest rate at MSY, the common currency: Hmsy = r / m
+  r$hmsy <- reactive(r$r_med() / r$m())
+
+  # ---- process error SD prior, from Hmsy ----
+  r$sigR <- reactive(num_or_na(input$pr_sigR %||% 0.5))
+  r$sdb_cv <- reactive(num_or_na(input$pr_sdb_cv %||% round(ls2cv(0.3), 2)))
+  r$sdb_prior <- reactive({
+    ls <- cv2ls(r$sdb_cv())
+    if (identical(input$pr_sdb_src, "manual")) return(c(num_or_na(input$pr_sdb_med), ls))
+    c(sdb_from_hmsy(r$hmsy(), r$sigR(), ls), ls)
   })
 
+  # ---- model settings (Model setup > Settings) ----
   r$lag <- reactive({
     if (identical(input$mo_start, "std")) return(0)
     if (identical(input$mo_lag_src, "manual")) return(num_or_na(input$mo_lag))
@@ -428,10 +447,14 @@ make_reactives <- function(input, rv) {
     if (anyNA(v)) NULL else v
   }
 
+  r$obs <- reactive(input$mo_obs %||% "additive")
   r$model_args <- reactive({
-    list(shape = r$shape(), BmsyK = r$BmsyK(), lag = r$lag(), rho = r$rho(),
+    spict <- r$obs() == "spict"
+    list(shape = r$shape(), BmsyK = if (r$shape() == "pella") r$BmsyK() else NULL, lag = r$lag(), rho = r$rho(),
          catch.error = !identical(input$mo_cerr, "off"), sdc = num_or_na(input$mo_sdc %||% 0.1),
-         obs.error = input$mo_obs %||% "additive",
+         obs.error = r$obs(),
+         sdi.est = if (!spict && identical(input$obs_sdi, "fixed")) FALSE else TRUE,
+         se.min = if (identical(input$obs_semin_src, "manual")) num_or_na(input$obs_semin) else NULL,
          rw = isTRUE(input$mo_rw), sdb.form = if (isTRUE(input$mo_dyn)) "dyn" else "const",
          sets.q = parse_groups(input$mo_setsq), sets.var = parse_groups(input$mo_setsvar))
   })
@@ -443,23 +466,27 @@ make_reactives <- function(input, rv) {
   })
 
   # ---- priors ----
-  r$r_prior <- reactive({
-    if (identical(input$pr_r_src, "manual")) return(c(num_or_na(input$pr_r_med), num_or_na(input$pr_r_sd)))
-    if (!r$lhd_ok()) return(c(NA_real_, NA_real_))
-    r_prior_lh(rv$lhd, r$shape(), r$BmsyK())
-  })
+  r$K_src <- reactive(input$pr_K_src %||% "lh")
+  r$K_cv <- reactive(num_or_na(input$pr_K_cv %||% 1))
 
   r$prior_args <- reactive({
     a <- list(r = r$r_prior())
-    ksrc <- input$pr_K_src %||% "lh"
-    a$K <- switch(ksrc, lh = "half+r", half8 = "half8", jabba = "jabba",
-                  manual = c(num_or_na(input$pr_K_med), num_or_na(input$pr_K_sd)))
+    ks <- r$K_src()
+    maxc <- tryCatch(max(r$jbdata()$catch, na.rm = TRUE), error = function(e) NA)
+    if (ks == "lh") { a$K <- "half+r"; a$K.cv <- r$K_cv() }
+    if (ks == "half8") { a$K <- "half8"; a$K.cv <- r$K_cv() }
+    if (ks == "jabba") a$K <- c(8 * maxc, cv2ls(r$K_cv()), 1)
+    if (ks == "manual") a$K <- c(num_or_na(input$pr_K_med), cv2ls(r$K_cv()), 1)
     bsrc <- input$pr_b_src %||% "default"
-    if (bsrc == "bk") a$bkinit <- c(num_or_na(input$pr_b_med), num_or_na(input$pr_b_sd), 1)
-    if (bsrc == "bbmsy") a$bbmsyinit <- c(num_or_na(input$pr_b_med), num_or_na(input$pr_b_sd))
-    a$sigR <- num_or_na(input$pr_sigR %||% 0.5)
-    if (identical(input$pr_sdb_src, "manual")) a$sdb <- c(num_or_na(input$pr_sdb_med), num_or_na(input$pr_sdb_sd), 1)
-    if (isTRUE(input$mo_estm)) a$m <- c(NA, 0.3, 1)
+    if (bsrc == "bk") a$bkinit <- c(num_or_na(input$pr_b_med), cv2ls(num_or_na(input$pr_b_cv)), 1)
+    if (bsrc == "bbmsy") a$bbmsyinit <- c(num_or_na(input$pr_b_med), cv2ls(num_or_na(input$pr_b_cv)))
+    a$sigR <- r$sigR()
+    # Process error: JABBA3's own Hmsy prior ("fishlife") when the defaults are kept, else the same
+    # construction with the CV entered (or a manual median)
+    if (identical(input$pr_sdb_src, "manual") || abs(cv2ls(r$sdb_cv()) - 0.3) > 0.005) a$sdb <- c(r$sdb_prior(), 1)
+    if (r$m_est()) a$m <- c(r$m(), cv2ls(r$m_cv()), 1)   # explicit median: m = c(NA, ...) does not fit
+    if (r$obs() == "spict" && identical(input$obs_sdi_prior, "on"))
+      a$sdi <- c(num_or_na(input$obs_sdi_med), cv2ls(num_or_na(input$obs_sdi_cv)), 1)
     if (!is.null(rv$status) && nrow(rv$status))
       a$status <- do.call(rbind, lapply(seq_len(nrow(rv$status)), function(i) {
         s <- rv$status[i, ]
@@ -477,25 +504,28 @@ make_reactives <- function(input, rv) {
   r$snap <- reactive({
     pa <- r$prior_args()
     list(data = rv$file_name, joint = isTRUE(input$use_joint), lh = unname(r$lh()),
-         r = pa$r, K = pa$K, b1 = c(input$pr_b_src, pa$bkinit, pa$bbmsyinit), sdb = c(pa$sdb, pa$sigR),
-         status = rv$status, start = input$mo_start, shape = r$shape(), BmsyK = r$BmsyK(),
-         lag = r$lag(), rho = r$rho(), cerr = c(input$mo_cerr, input$mo_sdc), obs = input$mo_obs,
+         r = pa$r, K = c(r$K_src(), pa$K, pa$K.cv), b1 = c(input$pr_b_src, pa$bkinit, pa$bbmsyinit), sdb = c(input$pr_sdb_src, r$sdb_prior(), pa$sigR),
+         status = rv$status, start = input$mo_start, shape = c(r$bk_choice(), r$m_est(), if (r$m_est()) r$m_cv()), BmsyK = r$BmsyK(),
+         lag = r$lag(), rho = r$rho(), cerr = c(input$mo_cerr, input$mo_sdc),
+         obs = c(r$obs(), input$obs_sdi, input$obs_semin_src, input$obs_semin, pa$sdi),
          ndraws = input$mo_ndraws,
-         adv = list(input$mo_wf, input$mo_estm, input$mo_rw, input$mo_dyn, input$mo_setsq, input$mo_setsvar))
+         adv = list(input$mo_wf, input$mo_rw, input$mo_dyn, input$mo_setsq, input$mo_setsvar))
   })
 
   # Can the model be run? (and what is missing)
   r$ready <- reactive({
     miss <- character(0)
     if (is.null(rv$long)) miss <- c(miss, "load data")
-    needs_lh <- !identical(input$pr_r_src, "manual") || identical(input$pr_K_src %||% "lh", "lh") ||
+    needs_lh <- r$r_src() != "manual" || r$K_src() == "lh" ||
       (!identical(input$mo_start, "std") && (!identical(input$mo_lag_src, "manual") || !identical(input$mo_rho_src, "manual")))
-    if (needs_lh && !r$lhd_ok()) miss <- c(miss, "calculate the life-history values in Setup (or enter the values manually)")
-    rp <- r$r_prior()
+    if (needs_lh && !r$lhd_ok()) miss <- c(miss, "calculate the life-history values in Model setup > Priors (or enter r manually)")
     if (!needs_lh || r$lhd_ok()) {
-      if (anyNA(rp) || any(rp <= 0)) miss <- c(miss, "set the r prior")
+      rp <- r$r_prior()
+      if (anyNA(rp) || any(rp <= 0)) miss <- c(miss, "set the r prior and its CV")
       if (anyNA(c(r$lag(), r$rho()))) miss <- c(miss, "set the lag and persistence")
       if (!is.finite(r$BmsyK()) || r$BmsyK() <= 0 || r$BmsyK() >= 1) miss <- c(miss, "set Bmsy/K between 0 and 1")
+      sp <- r$sdb_prior()
+      if (anyNA(sp) || any(sp <= 0)) miss <- c(miss, "set the process error prior")
     }
     list(ok = length(miss) == 0, missing = miss)
   })
