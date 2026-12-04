@@ -20,8 +20,10 @@ compare_ui <- function() {
           uiOutput("ens_pick_ui"),
           radioButtons("ens_w", "Weights", inline = TRUE,
             choices = c("Equal weights (default)" = "equal", "Score-based weights" = "score")),
-          p(class = "note", "Score-based weights favour runs that pass the runs tests and residual checks, and, where they have been run for every selected run, the retrospective and hindcast checks."),
-          actionButton("ens_run", "Combine selected runs", class = "btn-primary"),
+          p(class = "note", "Score-based weights favour runs that pass the runs tests and residual checks, and, where they have been run for every selected run, the retrospective and hindcast checks.
+            The ensemble updates when the selection or the weights change."),
+          radioButtons("ens_show", "Show", inline = TRUE,
+            choices = c("By run, with the ensemble (default)" = "runs", "Joint ensemble only" = "joint")),
           uiOutput("ens_out"))))
     )
   )
@@ -93,9 +95,10 @@ compare_server <- function(input, output, session, rv, r) {
     checkboxGroupInput("ens_pick", "Runs to combine", nm, selected = nm, inline = TRUE)
   })
 
-  observeEvent(input$ens_run, {
-    keep <- input$ens_pick
-    if (length(keep) < 2) { showNotification("Choose at least two runs.", type = "warning"); return() }
+  # The ensemble is recomputed whenever the selected runs, the weights or the saved runs change
+  observeEvent(list(input$ens_pick, input$ens_w, rv$runs), {
+    keep <- intersect(input$ens_pick, run_names())
+    if (length(keep) < 2) { rv$ens <- NULL; return() }
     idx <- match(keep, run_names())
     fits <- fits_list(keep)
     rts <- lapply(rv$runs[idx], function(x) x$retro)
@@ -112,12 +115,12 @@ compare_server <- function(input, output, session, rv, r) {
   })
 
   output$ens_out <- renderUI({
-    req(rv$ens)
+    if (is.null(rv$ens)) return(div(class = "infobox", "Choose at least two converged runs."))
     tagList(tags$h4("Weights"), tableOutput("ens_wtab"), plot_dl("ens_plot", 440),
             p(class = "note", "The ensemble is now offered as a base in Forecast."))
   })
   output$ens_wtab <- renderTable({ req(rv$ens); w <- rv$ens$weights
     data.frame(Run = w$run, Converged = w$converged, `Runs tests` = w$runs, RMSE = w$rmse, MASE = w$mase,
                `Mohn's rho` = w$mohn, Weight = round(w$weight, 3), check.names = FALSE) })
-  rplot("ens_plot", { req(rv$ens); jbplot_ensemble(rv$ens$ens) })
+  rplot("ens_plot", { req(rv$ens); jbplot_ensemble(rv$ens$ens, joint = identical(input$ens_show, "joint")) })
 }

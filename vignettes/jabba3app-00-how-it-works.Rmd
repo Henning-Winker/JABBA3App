@@ -19,7 +19,7 @@ This article is the app's own guide (its **Start here** step), step by step. To 
 The app with the bigeye example (*Use example data* in step 1), all other
 settings at their defaults (Bmsy/K 0.4, standard JABBA).
 
-![Start here: JABBA3 in brief, links, and the assessment workflow; each card opens its step.](figures/app-01-start-here.png)
+![Start here: JABBA3 in brief, links, and the assessment workflow; each card opens its explanation.](figures/app-01-start-here.png)
 
 ![1 Data: the data previewed in the Catch and Index tabs.](figures/app-02-data.png)
 

@@ -142,6 +142,16 @@ The other observation-error options: input SEs only (`sdi.est = FALSE`), a
 minimum observation SD (`se.min = 0.2`), and the SPiCT form with a prior on
 sdi (`obs.error = "spict"` with `jb3_priors(sdi = c(0.2, cv2ls(0.5), 1))`).
 
+A random walk on F (*Fishing mortality*: random walk, all years) and a
+lognormal q prior (*Catchability, q*: lognormal prior, median in index units
+per unit of biomass) are set like this:
+
+```{r frwq, eval = FALSE}
+pr.q <- jb3_priors(d, r = r.prior, K = "half+r", sdf = c(0.3, 1, 1),
+                   q = rbind(c(2.1e-6, cv2ls(1), 1), c(2.1e-6, cv2ls(1), 1)))
+fit.f <- jabba3(d, pr.q, jb3_model(shape = "pella", BmsyK = BmsyK, frw = "all"))
+```
+
 ## Run model
 
 ```{r fit}

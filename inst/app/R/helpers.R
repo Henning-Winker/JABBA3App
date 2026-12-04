@@ -292,7 +292,7 @@ diff_text <- function(prev, now) {
   lab <- c(data = "Data", joint = "Joint index", lh = "Life-history values", r = "r prior", K = "K prior",
            b1 = "Starting biomass prior", sdb = "Process error prior", status = "Status priors",
            start = "Starting point", shape = "Shape", BmsyK = "Bmsy/K", lag = "Lag", rho = "Persistence",
-           cerr = "Catch error", obs = "Observation error", ndraws = "Draws", adv = "Advanced options")
+           cerr = "Catch error", obs = "Observation error", frw = "Fishing mortality process", q = "q prior", ndraws = "Draws", adv = "Advanced options")
   out <- character(0)
   for (k in names(lab)) if (!identical(prev[[k]], now[[k]])) out <- c(out, lab[[k]])
   if (length(out)) paste("Changed:", paste(out, collapse = ", ")) else "No settings changed"
@@ -455,6 +455,7 @@ make_reactives <- function(input, rv) {
          obs.error = r$obs(),
          sdi.est = if (!spict && identical(input$obs_sdi, "fixed")) FALSE else TRUE,
          se.min = if (identical(input$obs_semin_src, "manual")) num_or_na(input$obs_semin) else NULL,
+         frw = input$mo_frw %||% "gaps",
          rw = isTRUE(input$mo_rw), sdb.form = if (isTRUE(input$mo_dyn)) "dyn" else "const",
          sets.q = parse_groups(input$mo_setsq), sets.var = parse_groups(input$mo_setsvar))
   })
@@ -468,6 +469,23 @@ make_reactives <- function(input, rv) {
   # ---- priors ----
   r$K_src <- reactive(input$pr_K_src %||% "lh")
   r$K_cv <- reactive(num_or_na(input$pr_K_cv %||% 1))
+
+  # q prior (optional): one lognormal per catchability group, median in index units per unit of biomass
+  # (catch units), entered or suggested from the data; NULL = flat on log q
+  r$q_groups <- reactive({
+    d <- tryCatch(r$jbdata(), error = function(e) NULL); if (is.null(d)) return(NULL)
+    nm <- colnames(d$I) %||% paste("Index", seq_len(ncol(d$I)))
+    g <- parse_groups(input$mo_setsq)
+    if (is.null(g) || length(g) != length(nm)) g <- seq_along(nm)
+    lapply(sort(unique(g)), function(k) list(id = k, label = paste(nm[g == k], collapse = " + "),
+                                             mean = mean(as.matrix(d$I[, g == k]), na.rm = TRUE)))
+  })
+  r$q_prior <- reactive({
+    if (!identical(input$pr_q_src, "prior")) return(NULL)
+    gs <- r$q_groups(); if (is.null(gs)) return(NULL)
+    cv <- num_or_na(input$pr_q_cv %||% 1)
+    do.call(rbind, lapply(gs, function(g) c(num_or_na(input[[paste0("pr_q_med_", g$id)]]), cv2ls(cv), 1)))
+  })
 
   r$prior_args <- reactive({
     a <- list(r = r$r_prior())
@@ -485,6 +503,8 @@ make_reactives <- function(input, rv) {
     # construction with the CV entered (or a manual median)
     if (identical(input$pr_sdb_src, "manual") || abs(cv2ls(r$sdb_cv()) - 0.3) > 0.005) a$sdb <- c(r$sdb_prior(), 1)
     if (r$m_est()) a$m <- c(r$m(), cv2ls(r$m_cv()), 1)   # explicit median: m = c(NA, ...) does not fit
+    if (!identical(input$mo_frw %||% "gaps", "gaps")) a$sdf <- c(num_or_na(input$mo_sdf_med), cv2ls(num_or_na(input$mo_sdf_cv)), 1)
+    qp <- r$q_prior(); if (!is.null(qp)) a$q <- qp
     if (r$obs() == "spict" && identical(input$obs_sdi_prior, "on"))
       a$sdi <- c(num_or_na(input$obs_sdi_med), cv2ls(num_or_na(input$obs_sdi_cv)), 1)
     if (!is.null(rv$status) && nrow(rv$status))
@@ -508,8 +528,9 @@ make_reactives <- function(input, rv) {
          status = rv$status, start = input$mo_start, shape = c(r$bk_choice(), r$m_est(), if (r$m_est()) r$m_cv()), BmsyK = r$BmsyK(),
          lag = r$lag(), rho = r$rho(), cerr = c(input$mo_cerr, input$mo_sdc),
          obs = c(r$obs(), input$obs_sdi, input$obs_semin_src, input$obs_semin, pa$sdi),
+         frw = c(input$mo_frw, pa$sdf), q = pa$q,
          ndraws = input$mo_ndraws,
-         adv = list(input$mo_wf, input$mo_rw, input$mo_dyn, input$mo_setsq, input$mo_setsvar))
+         adv = list(input$mo_rw, input$mo_dyn, input$mo_setsq, input$mo_setsvar))
   })
 
   # Can the model be run? (and what is missing)

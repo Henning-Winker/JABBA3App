@@ -16,19 +16,37 @@ guide_sections <- function() {
 
 md_html <- function(txt) HTML(commonmark::markdown_html(txt, extensions = TRUE))
 
+# Anchor id of a guide section, from its heading
+guide_slug <- function(x) paste0("g-", gsub("[^a-z0-9]+", "-", tolower(sub(" \\(.*$", "", x))))
+
+# App step (tab) that a guide section explains, for its "Open step" button
+guide_step <- function(x) {
+  n <- regmatches(x, regexpr("step [0-9]", x)); if (!length(n)) return(NULL)
+  k <- sub("step ", "", n)
+  list(n = k, tab = c("1" = "setup", "2" = "explore", "3" = "model", "4" = "results", "5" = "checks", "6" = "compare", "7" = "status", "8" = "forecast")[[k]])
+}
+
+# The guide sections whose headings match the patterns, each with an anchor and an "Open step" button
 guide_pick <- function(s, patterns) {
-  hit <- unlist(lapply(patterns, function(p) grep(p, names(s), ignore.case = TRUE)))
-  div(class = "guide", md_html(paste(unlist(s[unique(hit)]), collapse = "\n\n")))
+  hit <- unique(unlist(lapply(patterns, function(p) grep(p, names(s), ignore.case = TRUE))))
+  div(class = "guide", lapply(names(s)[hit], function(nm) {
+    st <- guide_step(nm)
+    div(id = guide_slug(nm), class = "gsec",
+        if (!is.null(st)) tags$button(class = "btn btn-default btn-xs gopen", type = "button",
+          onclick = sprintf("Shiny.setInputValue('guide_go', {tab: '%s', t: Date.now()});", st$tab), paste("Open step", st$n, "in the app")),
+        md_html(s[[nm]]))
+  }))
 }
 
 # ---- workflow diagram ---------------------------------------------------------
 # Five stages left to right; each card opens its step (tab) when clicked.
 
-flow_card <- function(step, tab, title, text, sub = NULL) {
-  tags$div(class = "fcard", role = "button", tabindex = "0", title = paste("Open step", step),
-    onclick = sprintf(paste0("Shiny.setInputValue('guide_go', {tab: '%s', t: Date.now()});",
-                             "if ('%s') setTimeout(function(){ $('a[data-toggle=\"tab\"][data-value=\"%s\"]').tab('show'); }, 400);"),
-                      tab, sub %||% "", sub %||% ""),
+# A card opens the explanation tab of its stage (gtab) and scrolls to its section (heading `sec`)
+flow_card <- function(step, gtab, sec, title, text) {
+  js <- sprintf(paste0("$('#guide_tabs a[data-value=\"%s\"]').tab('show');",
+                       "setTimeout(function(){ var e = document.getElementById('%s'); if (e) e.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 250);"),
+                gtab, guide_slug(sec))
+  tags$div(class = "fcard", role = "button", tabindex = "0", title = paste("Read about:", title), onclick = js,
     tags$span(class = "fstep", step), tags$div(class = "ftitle", title), tags$div(class = "ftext", text))
 }
 
@@ -40,26 +58,26 @@ flow_arrow <- function() tags$div(class = "farrow", HTML("&#10140;"))
 flow_diagram <- function() {
   tags$div(class = "flow",
     flow_stage("s-in", "Inputs", "What do we know?",
-      flow_card("1", "setup", "Data", "Catch by year and one or more abundance indices, with standard errors"),
-      flow_card("3", "model", "Biology", "Life history: growth, maturity, mortality, steepness", "Priors")),
+      flow_card("1", "Inputs", "Inputs: data", "Data", "Catch by year and one or more abundance indices, with standard errors"),
+      flow_card("3", "Inputs", "Inputs: biology", "Biology", "Life history: growth, maturity, mortality, steepness")),
     flow_arrow(),
     flow_stage("s-set", "Model setup", "What do we assume?",
-      flow_card("3", "model", "Priors", "Shape → r → Hmsy → process error; K and starting biomass", "Priors"),
-      flow_card("3", "model", "Errors and structure", "Observation error of the indices, catch error, lag and persistence", "Settings")),
+      flow_card("3", "Model setup", "Model setup: priors", "Priors", "Shape → r → Hmsy → process error; K, starting biomass and q"),
+      flow_card("3", "Model setup", "Model setup: errors and structure", "Errors and structure", "Observation and catch error, F process, lag and persistence")),
     flow_arrow(),
     flow_stage("s-fit", "Fit", "What do the data say?",
-      flow_card("2", "explore", "Explore data", "Do the indices agree? Common trend and joint index"),
-      flow_card("4", "results", "Run and results", "State-space surplus production model, fitted in seconds (RTMB)")),
+      flow_card("2", "Fit", "Fit: explore data", "Explore data", "Do the indices agree? Common trend and joint index"),
+      flow_card("4", "Fit", "Fit: run and results", "Run and results", "State-space surplus production model, fitted in seconds (RTMB)")),
     flow_arrow(),
     flow_stage("s-chk", "Diagnostics", "Can we trust it?",
-      flow_card("5", "checks", "Residuals", "How good is the fit? Runs tests and residual tests", "Residuals"),
-      flow_card("5", "checks", "Retrospective", "How consistent is the fit as years are added? Mohn's rho", "Retrospective"),
-      flow_card("5", "checks", "Hindcast", "Prediction skill on data not yet seen (MASE)", "Hindcast"),
-      flow_card("6", "compare", "Compare runs", "Sensitivity runs side by side; ensembles")),
+      flow_card("5", "Diagnostics", "Diagnostics: residuals", "Residuals", "How good is the fit? Runs tests and residual tests"),
+      flow_card("5", "Diagnostics", "Diagnostics: retrospective", "Retrospective", "How consistent is the fit as years are added? Mohn's rho"),
+      flow_card("5", "Diagnostics", "Diagnostics: hindcast", "Hindcast", "Prediction skill on data not yet seen (MASE)"),
+      flow_card("6", "Diagnostics", "Diagnostics: compare runs", "Compare runs", "Sensitivity runs side by side; ensembles")),
     flow_arrow(),
     flow_stage("s-adv", "Advice", "What should we do?",
-      flow_card("7", "status", "Stock status", "B/Bmsy and F/Fmsy with Bthr and Blim; Kobe plot"),
-      flow_card("8", "forecast", "Forecast", "Projections, Kobe II matrix, harvest control rule and catch advice")))
+      flow_card("7", "Advice", "Advice: stock status", "Stock status", "B/Bmsy and F/Fmsy with Bthr and Blim; Kobe plot"),
+      flow_card("8", "Advice", "Advice: forecast", "Forecast", "Projections, Kobe II matrix, harvest control rule and catch advice")))
 }
 
 flow_css <- "
@@ -70,12 +88,12 @@ flow_css <- "
 .jhero .jlinks { flex: 0 0 260px; background:#f4f8fa; border:1px solid #dbe5ea; border-radius:6px; padding:12px 16px; }
 .jhero .jlinks h4 { margin:2px 0 8px; font-size:14px; text-transform:uppercase; letter-spacing:0.04em; color:#5b7480; }
 .jhero .jlinks a { display:block; padding:5px 0; font-size:14px; }
-.flow { display:flex; align-items:stretch; gap:6px; margin:14px 0 6px; overflow-x:auto; padding-bottom:6px; }
-.fstage { flex:1 1 0; min-width:170px; border-radius:8px; padding:10px 10px 8px; display:flex; flex-direction:column; gap:8px; }
+.flow { display:flex; align-items:stretch; gap:4px; margin:14px 0 6px; }
+.fstage { flex:1 1 0; min-width:0; border-radius:8px; padding:10px 10px 8px; display:flex; flex-direction:column; gap:8px; }
 .fhead { font-weight:700; font-size:15px; letter-spacing:0.02em; }
 .fq { font-size:12.5px; font-style:italic; margin-top:-6px; opacity:0.85; }
 .farrow { align-self:center; font-size:22px; color:#9aaab3; flex:0 0 auto; }
-.fcard { position:relative; background:#fff; border-radius:6px; padding:8px 10px 8px 34px; cursor:pointer;
+.fcard { position:relative; background:#fff; border-radius:6px; padding:8px 8px 8px 32px; cursor:pointer;
          box-shadow:0 1px 2px rgba(0,0,0,0.08); border:1px solid rgba(0,0,0,0.06); transition: transform .08s, box-shadow .08s; }
 .fcard:hover, .fcard:focus { transform: translateY(-1px); box-shadow:0 3px 8px rgba(0,0,0,0.15); outline:none; }
 .fstep { position:absolute; left:8px; top:8px; width:19px; height:19px; border-radius:50%; color:#fff; font-size:11.5px;
@@ -88,6 +106,8 @@ flow_css <- "
 .s-chk { background:#fdf3e6; } .s-chk .fhead { color:#9a5b0f; } .s-chk .fstep { background:#e08a1e; }
 .s-adv { background:#fbeaea; } .s-adv .fhead { color:#9b2c2c; } .s-adv .fstep { background:#c94a4a; }
 .flegend { font-size:12.5px; color:#6b7f88; }
+.gsec { position:relative; scroll-margin-top:70px; }
+.gsec .gopen { float:right; margin-top:22px; }
 "
 
 guide_ui <- function() {
@@ -118,17 +138,17 @@ guide_ui <- function() {
             tags$a(href = "https://github.com/Henning-Winker/JABBA3App", target = "_blank", icon("github"), " App on GitHub"),
             tags$a(href = "https://doi.org/10.1016/j.fishres.2018.03.010", target = "_blank", icon("file-lines"), " JABBA paper (2018)"))),
         tags$h3(style = "margin-top:18px; font-size:19px;", "The assessment workflow"),
-        p(class = "flegend", "Click a card to open its step. Numbers are the steps in the left panel."),
+        p(class = "flegend", "Click a card to read about that part of the workflow. Numbers are the steps in the left panel; each explanation has a button that opens its step."),
         flow_diagram(),
         div(style = "text-align:center; margin-top:14px;",
             actionButton("go_setup", "Start: 1 Data", class = "btn-primary",
                          style = "height:44px; font-weight:600; padding:0 28px;"))),
       box(width = 12, guide_pick(s, "^What the app does"))),
-    tabPanel("Data and exploring", box(width = 12, guide_pick(s, c("^1\\.", "^2\\.")))),
-    tabPanel("Model setup", box(width = 12, guide_pick(s, c("^3\\.")))),
-    tabPanel("Run and results", box(width = 12, guide_pick(s, c("^Run model", "^4\\.")))),
-    tabPanel("Checks and runs", box(width = 12, guide_pick(s, c("^5\\.", "^6\\.")))),
-    tabPanel("Status and forecast", box(width = 12, guide_pick(s, c("^7\\.", "^8\\.")))))
+    tabPanel("Inputs", box(width = 12, guide_pick(s, "^Inputs"))),
+    tabPanel("Model setup", box(width = 12, guide_pick(s, "^Model setup"))),
+    tabPanel("Fit", box(width = 12, guide_pick(s, "^Fit"))),
+    tabPanel("Diagnostics", box(width = 12, guide_pick(s, "^Diagnostics"))),
+    tabPanel("Advice", box(width = 12, guide_pick(s, "^Advice"))))
 }
 
 guide_server <- function(input, output, session, rv, r) {
@@ -136,6 +156,6 @@ guide_server <- function(input, output, session, rv, r) {
   # A card in the workflow diagram: open its step, and its tab within the step where given
   observeEvent(input$guide_go, {
     g <- input$guide_go
-    updateTabItems(session, "step", g$tab)   # the tab within the step is opened in the browser (flow_card)
+    updateTabItems(session, "step", g$tab)
   })
 }
