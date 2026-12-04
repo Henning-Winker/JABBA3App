@@ -7,9 +7,9 @@ links <- list(
   jabba3_gh   = "https://github.com/Henning-Winker/JABBA3",
   jabba3_ug   = "https://henning-winker.github.io/JABBA3/",
   jabba_paper = "https://doi.org/10.1016/j.fishres.2018.03.010",
-  app_gh      = "https://github.com/Henning-Winker/JABBA3App",
-  app_site    = "https://henning-winker.github.io/JABBA3App/",
-  app_ug      = "https://henning-winker.github.io/JABBA3App/articles/jabba3app-02-user-guide.html"
+  app_gh      = "https://github.com/sschirico/JABBA3App",
+  app_site    = "https://sschirico.github.io/JABBA3App/",
+  app_ug      = "https://sschirico.github.io/JABBA3App/articles/jabba3app-02-user-guide.html"
 )
 
 guide_sections <- function() {
