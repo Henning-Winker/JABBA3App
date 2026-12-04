@@ -1,3 +1,23 @@
+# JABBA3App 0.2.0
+
+* New step 3 **Model setup**, merging Priors and Model settings, in three tabs:
+  * **Priors** starts from life history and follows the chain shape (Bmsy/K)
+    → r → Hmsy = r/m → process error, then K, starting biomass and status
+    priors. Every prior has a median and an editable CV.
+  * Bmsy/K: 0.4 (default), Schaefer (0.5), Fox (0.37) or entered; fixed by
+    default, or with a CV as a lognormal prior on m (shape estimated).
+  * r from life history (m × Leslie r / 2) or entered; Hmsy follows and sets
+    the process error prior (σ_LH = σR min(0.9 Hmsy, 1.15) at the 2.5th
+    percentile), with an editable CV.
+  * K and B1/K with CVs. **Settings**: starting point, lag, persistence,
+    catch error, and observation error (extra SD estimated or input SEs
+    only; minimum observation SD; SPiCT form with an optional sdi prior).
+  * **Summary**: every prior and setting of the next run as cards, with CVs.
+* Fishery selectivity removed for now; r comes from Leslie r.
+* Default shape back to Bmsy/K = 0.4 (JABBA3 default).
+* Step 1 is now **Data** only; steps renumbered (Model results 4 to Forecast 8).
+* Start here: introduction to JABBA3, links, and a clickable workflow diagram.
+
 # JABBA3App 0.1.0
 
 * First release as an R package. The app, previously a folder with `app.R`,

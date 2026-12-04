@@ -10,7 +10,7 @@ repeated in a script.
 
 Website: <https://henning-winker.github.io/JABBA3App/>
 
-![The app's Model results step with the Atlantic bigeye tuna example.](man/figures/app-results.png)
+![The Start here page: JABBA3 in brief and the assessment workflow.](man/figures/app-start.png)
 
 ## Install
 
@@ -28,20 +28,19 @@ command-line tools on macOS.
 JABBA3App::run_app()
 ```
 
-The app opens on **Start here**, its guide. The steps in the left panel are:
+The app opens on **Start here**: what JABBA3 is, links, and a clickable diagram of the assessment workflow. The steps in the left panel are:
 
 | Step | What happens |
 |---|---|
-| 1 Setup * | load catch and indices; life history, then Calculate |
+| 1 Data * | load catch and indices, with a preview of each |
 | 2 Explore data | data plots, common trend across indices, joint index |
-| 3 Priors * | r, K, initial depletion, process error, status priors |
-| 4 Model settings * | production shape, Bmsy/K, lag, persistence, catch and index error |
+| 3 Model setup * | Priors: life history → shape (Bmsy/K) → r → Hmsy → process error; K, starting biomass, status priors. Settings: starting point, lag, persistence, catch and observation error. Summary of the next run |
 | Run model | fit and save the run (up to six) |
-| 5 Model results * | stock status, JABBA3 summary plot, fits, tables |
-| 6 Check the fit | convergence, residuals, prior vs posterior, retrospective, hindcast |
-| 7 Compare runs | runs side by side; ensembles |
-| 8 Stock status | advice trajectories with Bthr and Blim; Kobe plot or biplot |
-| 9 Forecast | projections, Kobe II matrix, harvest control rule and catch advice |
+| 4 Model results * | JABBA3 summary plot, fits, tables |
+| 5 Check the fit | convergence, residuals, prior vs posterior, retrospective, hindcast |
+| 6 Compare runs | runs side by side; ensembles |
+| 7 Stock status | advice trajectories with Bthr and Blim; Kobe plot or biplot |
+| 8 Forecast | projections, Kobe II matrix, harvest control rule and catch advice |
 
 `jabba3app_templates("my_folder")` copies the data and life-history
 templates, with Atlantic bigeye tuna example files.
@@ -64,7 +63,7 @@ values are the approximate bigeye biology given in the JABBA3 user guide
 - `R/`: the package functions, `run_app()` and `jabba3app_templates()`.
 - `inst/app/app.R`: the app's entry point; `inst/app/R/` one file per step
   (`ui.R`, `helpers.R`, `guide.R`, `setup.R`, `explore.R`, `priors.R`,
-  `model.R`, `run.R`, `results.R`, `checks.R`, `compare.R`, `status.R`, `forecast.R`).
+  `model.R` (Model setup), `run.R`, `results.R`, `checks.R`, `compare.R`, `status.R`, `forecast.R`).
 - `inst/app/guide/app-guide.md`: the app's guide, also the article *How the app works*.
 - `inst/app/templates/`: data and life-history templates.
 - `vignettes/`, `_pkgdown.yml`, `pkgdown/`: the website; build with `source("dev/build_site.R")`.

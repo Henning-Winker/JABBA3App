@@ -1,4 +1,4 @@
-# Step 9: Forecast (projections, Kobe II matrix, harvest control rule)
+# Step 8: Forecast (projections, Kobe II matrix, harvest control rule)
 
 forecast_ui <- function() {
   tagList(

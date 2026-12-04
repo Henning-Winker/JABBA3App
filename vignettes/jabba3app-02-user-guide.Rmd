@@ -15,7 +15,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height
 ```
 
 Each step of the app calls a JABBA3 function. This guide runs the app's
-example (Atlantic bigeye tuna, *Use example data* in Setup) with all other
+example (Atlantic bigeye tuna, *Use example data* in step 1) with all other
 settings at the app's defaults, and repeats it step by step in a script with
 the same calls. The results are those the app shows for Run 1.
 
@@ -24,7 +24,7 @@ library(JABBA3)
 library(JABBA3App)
 ```
 
-## 1. Setup
+## 1. Data
 
 ### Data
 
@@ -57,32 +57,6 @@ d.csv <- jb3_data(catch, wide(idx), wide(idx, "se"), stock = "Atlantic bigeye tu
 all.equal(d.csv$catch, d$catch, check.attributes = FALSE)
 ```
 
-### Life history
-
-*Use example data* fills in approximate bigeye biology from the JABBA3 user
-guide (illustrative only). No fishery selectivity is entered, so the r prior
-comes from Leslie r / 2 (the app shows a warning that this is a rough
-conversion).
-
-```{r lh}
-lh <- c(linf = 217.3, k = 0.18, t0 = -0.709, M = 0.35, L50 = 94.8, L95 = 105.8,
-        a = 2.396e-5, b = 2.9774, s = 0.8, amax = 15)
-les <- jb3_leslie(lh)
-amat <- lh[["t0"]] - log(1 - lh[["L50"]] / lh[["linf"]]) / lh[["k"]]   # age at 50% maturity
-lag <- max(0, round(amat))                                             # production lag
-rho <- jb3_rho_gt(les[["gt"]])                                         # persistence from generation time
-c(Leslie.r = les[["r"]], GT = les[["gt"]], amat = amat, lag = lag, rho = rho)
-```
-
-With SL50 and SL95 entered, the app uses the age-structured calculation
-instead, which also gives Bmsy/K:
-
-```{r asem, eval = FALSE}
-asem <- jb3_asem_prior(lh, c(SL50 = 90, SL95 = 110), state = "EB",
-                       M.cv = 0.3, h.sd = 0.064, nsim = 200)
-median(asem$draws$Hmsy); asem$BmsyK; asem$r
-```
-
 ## 2. Explore data
 
 ```{r explore}
@@ -100,19 +74,50 @@ jbplot_trend(tr)
 jb3_qtable(tr, digits = 3)
 ```
 
-## 3. Priors
+## 3. Model setup
 
-The defaults: r from life history, r = Hmsy × m with the proxy Hmsy = Leslie r / 2
-and m = 2 for the Schaefer shape (Bmsy/K = 0.5), K from r (`"half+r"`, scaled by the largest catch), B1/K = 0.9,
-and process error from the r prior with σR = 0.5.
+### Priors: life history
+
+*Use example data* fills in approximate bigeye biology from the JABBA3 user
+guide (illustrative only). *Calculate* gives Leslie r, the generation time,
+the age at maturity (the lag) and the suggested persistence:
+
+```{r lh}
+lh <- c(linf = 217.3, k = 0.18, t0 = -0.709, M = 0.35, L50 = 94.8, L95 = 105.8,
+        a = 2.396e-5, b = 2.9774, s = 0.8, amax = 15)
+les <- jb3_leslie(lh)
+amat <- lh[["t0"]] - log(1 - lh[["L50"]] / lh[["linf"]]) / lh[["k"]]   # age at 50% maturity
+lag <- max(0, round(amat))                                             # production lag
+rho <- jb3_rho_gt(les[["gt"]])                                         # persistence from generation time
+c(Leslie.r = les[["r"]], GT = les[["gt"]], amat = amat, lag = lag, rho = rho)
+```
+
+### Priors: shape, r, Hmsy and process error
+
+The app's defaults: Bmsy/K = 0.4 (Pella-Tomlinson, fixed), r = m × Leslie r / 2
+with a CV of 0.5, so that Hmsy = r / m = Leslie r / 2; the process error prior
+from Hmsy with σR = 0.5 (computed by JABBA3 when the model is built); K from r,
+one-sided with a CV of 1; and B1/K = 0.9 (CV 0.25). CVs become log-scale SDs,
+sqrt(log(1 + CV^2)).
 
 ```{r priors}
-BmsyK <- 0.5
-Hmsy <- les[["r"]] / 2                                                  # Hmsy proxy
-r.prior <- c(jb3_fmsy2r(Hmsy, BmsyK = BmsyK, shape = "schaefer"), 0.5)
-pr <- jb3_priors(d, r = r.prior, K = "half+r", sigR = 0.5)
-r.prior
-jb3_kr(r = r.prior[1])   # K as a multiple of the largest catch
+cv2ls <- function(cv) sqrt(log(1 + cv^2))
+BmsyK <- 0.4
+r.med <- jb3_fmsy2r(les[["r"]] / 2, BmsyK = BmsyK, shape = "pella")   # r = m x Hmsy
+r.prior <- c(r.med, cv2ls(0.5))
+pr <- jb3_priors(d, r = r.prior, K = "half+r", K.cv = 1, sigR = 0.5)
+m <- uniroot(function(m) m^(1 / (1 - m)) - BmsyK, c(1.0001, 10))$root  # shape m for Bmsy/K
+c(r = r.med, m = m, Hmsy = r.med / m)
+0.5 * min(0.9 * r.med / m, 1.15) * exp(1.96 * 0.3)                    # process error prior median
+```
+
+With a CV on the shape (*Uncertainty: With CV*), the shape is estimated with
+a lognormal prior on m, here for Schaefer:
+
+```{r mprior, eval = FALSE}
+pr.m <- jb3_priors(d, r = c(jb3_fmsy2r(les[["r"]] / 2, BmsyK = 0.5, shape = "pella"), cv2ls(0.5)),
+                   K = "half+r", m = c(2, cv2ls(0.3), 1))
+fit.m <- jabba3(d, pr.m, jb3_model(shape = "pella", BmsyK = 0.5))
 ```
 
 A status prior (*Add prior*), for example B/Bmsy = 1 in 2010 with a CV of 0.2:
@@ -122,15 +127,20 @@ pr.st <- jb3_priors(d, r = r.prior, K = "half+r", sigR = 0.5,
                     status = jb3_bprior(1, cv = 0.2, year = 2010, type = "bbmsy"))
 ```
 
-## 4. Model settings
+### Settings
 
-Standard JABBA (the app's default): Schaefer shape, no lag, independent
-process error, catch error on (SD 0.1), additive index error.
+Standard JABBA (the app's default): no lag, independent process error, catch
+error on (SD 0.1), additive observation error with an extra SD estimated for
+each index:
 
 ```{r model}
-mo <- jb3_model(shape = "schaefer", BmsyK = BmsyK, lag = 0, rho = 0,
-                catch.error = TRUE, sdc = 0.1, obs.error = "additive")
+mo <- jb3_model(shape = "pella", BmsyK = BmsyK, lag = 0, rho = 0,
+                catch.error = TRUE, sdc = 0.1, obs.error = "additive", sdi.est = TRUE)
 ```
+
+The other observation-error options: input SEs only (`sdi.est = FALSE`), a
+minimum observation SD (`se.min = 0.2`), and the SPiCT form with a prior on
+sdi (`obs.error = "spict"` with `jb3_priors(sdi = c(0.2, cv2ls(0.5), 1))`).
 
 ## Run model
 
@@ -139,7 +149,7 @@ fit <- jabba3(d, pr, mo, ndraws = 1000, run = "Run 1")
 fit$convergence$tier
 ```
 
-## 5. Model results
+## 4. Model results
 
 The summary plot of the *Summary* tab, then the *Fit and production* and
 *Tables* tabs:
@@ -154,7 +164,7 @@ jbplot_spphase(fit)
 jb3_partable(fit)
 ```
 
-## 6. Check the fit
+## 5. Check the fit
 
 ```{r checks}
 jb3_convergence(fit)
@@ -176,13 +186,13 @@ jbplot_hcxval(hc, nyears = hc$n)
 hc$mase
 ```
 
-## 7. Compare runs
+## 6. Compare runs
 
 Run 2 with the *Recommended* starting point (the lag at the age at maturity and
 persistent process error), the other settings unchanged:
 
 ```{r compare}
-mo2 <- jb3_model(shape = "schaefer", BmsyK = BmsyK, lag = lag, rho = rho,
+mo2 <- jb3_model(shape = "pella", BmsyK = BmsyK, lag = lag, rho = rho,
                  catch.error = TRUE, sdc = 0.1, obs.error = "additive")
 fit2 <- jabba3(d, pr, mo2, ndraws = 1000, run = "Run 2")
 fits <- list(`Run 1` = fit, `Run 2` = fit2)
@@ -197,7 +207,7 @@ ens <- jb3_ensemble(fits, weights = w$weight)
 jbplot_ensemble(ens)
 ```
 
-## 8. Stock status
+## 7. Stock status
 
 The advice trajectories with the threshold and limit, and the Kobe plot in the
 final year:
@@ -210,7 +220,7 @@ jbplot_advice(fit, bthr = 0.5, blim = 0.3)
 jbplot_kobe(fit)
 ```
 
-## 9. Forecast
+## 8. Forecast
 
 Projections at 0 to 1.25 × Fmsy for ten years, the Kobe II matrix (ICCAT
 style), and catch advice from a harvest control rule with the target at Fmsy,

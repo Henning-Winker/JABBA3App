@@ -1,4 +1,4 @@
-# Step 5: Model results
+# Step 4: Model results
 
 results_ui <- function() {
   tagList(

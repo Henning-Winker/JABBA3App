@@ -36,7 +36,7 @@
     
     <a class="navbar-brand me-2" href="index.html">JABBA3App</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
     
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,7 +89,7 @@
 <p>A step-by-step Shiny app for stock assessment with <strong>JABBA3</strong>, the Bayesian state-space surplus production model (<a href="https://github.com/Henning-Winker/JABBA3" class="external-link uri">https://github.com/Henning-Winker/JABBA3</a>). Load catch and abundance indices, derive the priors and the production lag from life history, explore index agreement, fit and check the model, compare runs and ensembles, and project the stock with Kobe II matrices and harvest control rules. The app calls the JABBA3 functions, so every step can be repeated in a script.</p>
 <p>Website: <a href="https://henning-winker.github.io/JABBA3App/" class="uri">https://henning-winker.github.io/JABBA3App/</a></p>
 <div class="float">
-<img src="reference/figures/app-results.png" alt="The app’s Model results step with the Atlantic bigeye tuna example."><div class="figcaption">The app’s Model results step with the Atlantic bigeye tuna example.</div>
+<img src="reference/figures/app-start.png" alt="The Start here page: JABBA3 in brief and the assessment workflow."><div class="figcaption">The Start here page: JABBA3 in brief and the assessment workflow.</div>
 </div>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
@@ -104,7 +104,7 @@
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">JABBA3App</span><span class="fu">::</span><span class="fu"><a href="reference/run_app.html">run_app</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>The app opens on <strong>Start here</strong>, its guide. The steps in the left panel are:</p>
+<p>The app opens on <strong>Start here</strong>: what JABBA3 is, links, and a clickable diagram of the assessment workflow. The steps in the left panel are:</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -116,43 +116,39 @@
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>1 Setup *</td>
-<td>load catch and indices; life history, then Calculate</td>
+<td>1 Data *</td>
+<td>load catch and indices, with a preview of each</td>
 </tr>
 <tr class="even">
 <td>2 Explore data</td>
 <td>data plots, common trend across indices, joint index</td>
 </tr>
 <tr class="odd">
-<td>3 Priors *</td>
-<td>r, K, initial depletion, process error, status priors</td>
+<td>3 Model setup *</td>
+<td>Priors: life history → shape (Bmsy/K) → r → Hmsy → process error; K, starting biomass, status priors. Settings: starting point, lag, persistence, catch and observation error. Summary of the next run</td>
 </tr>
 <tr class="even">
-<td>4 Model settings *</td>
-<td>production shape, Bmsy/K, lag, persistence, catch and index error</td>
-</tr>
-<tr class="odd">
 <td>Run model</td>
 <td>fit and save the run (up to six)</td>
 </tr>
-<tr class="even">
-<td>5 Model results *</td>
-<td>stock status, JABBA3 summary plot, fits, tables</td>
-</tr>
 <tr class="odd">
-<td>6 Check the fit</td>
+<td>4 Model results *</td>
+<td>JABBA3 summary plot, fits, tables</td>
+</tr>
+<tr class="even">
+<td>5 Check the fit</td>
 <td>convergence, residuals, prior vs posterior, retrospective, hindcast</td>
 </tr>
-<tr class="even">
-<td>7 Compare runs</td>
+<tr class="odd">
+<td>6 Compare runs</td>
 <td>runs side by side; ensembles</td>
 </tr>
-<tr class="odd">
-<td>8 Stock status</td>
+<tr class="even">
+<td>7 Stock status</td>
 <td>advice trajectories with Bthr and Blim; Kobe plot or biplot</td>
 </tr>
-<tr class="even">
-<td>9 Forecast</td>
+<tr class="odd">
+<td>8 Forecast</td>
 <td>projections, Kobe II matrix, harvest control rule and catch advice</td>
 </tr>
 </tbody>
@@ -185,7 +181,7 @@
 <li>
 <code>R/</code>: the package functions, <code><a href="reference/run_app.html">run_app()</a></code> and <code><a href="reference/jabba3app_templates.html">jabba3app_templates()</a></code>.</li>
 <li>
-<code>inst/app/app.R</code>: the app’s entry point; <code>inst/app/R/</code> one file per step (<code>ui.R</code>, <code>helpers.R</code>, <code>guide.R</code>, <code>setup.R</code>, <code>explore.R</code>, <code>priors.R</code>, <code>model.R</code>, <code>run.R</code>, <code>results.R</code>, <code>checks.R</code>, <code>compare.R</code>, <code>status.R</code>, <code>forecast.R</code>).</li>
+<code>inst/app/app.R</code>: the app’s entry point; <code>inst/app/R/</code> one file per step (<code>ui.R</code>, <code>helpers.R</code>, <code>guide.R</code>, <code>setup.R</code>, <code>explore.R</code>, <code>priors.R</code>, <code>model.R</code> (Model setup), <code>run.R</code>, <code>results.R</code>, <code>checks.R</code>, <code>compare.R</code>, <code>status.R</code>, <code>forecast.R</code>).</li>
 <li>
 <code>inst/app/guide/app-guide.md</code>: the app’s guide, also the article <em>How the app works</em>.</li>
 <li>

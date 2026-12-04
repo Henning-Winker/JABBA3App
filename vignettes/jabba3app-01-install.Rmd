@@ -42,7 +42,7 @@ the RStudio viewer.
 The app reads one csv file of catch and indices, and optionally a
 life-history file. `jabba3app_templates()` copies the blank templates and the
 Atlantic bigeye tuna example files to a folder; they can also be downloaded in
-the app's Setup step.
+the app's Data step (1) and Model setup › Priors (3).
 
 ```{r, eval = FALSE}
 jabba3app_templates("my_assessment")

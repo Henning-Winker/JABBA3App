@@ -9,5 +9,3 @@ a,2.396e-05,kg / cm^b,Weight-length parameter a (W = a L^b),required
 b,2.9774,none,Weight-length parameter b,required
 h,0.8,none,Steepness of the Beverton-Holt stock-recruitment relationship (default 0.7),optional
 amax,15,years,Maximum age (default: age at which 1% of a cohort survives),optional
-SL50,,cm,Length at 50% selectivity of the main fishery,"optional, recommended"
-SL95,,cm,Length at 95% selectivity of the main fishery,"optional, recommended"
