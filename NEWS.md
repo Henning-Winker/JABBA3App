@@ -16,10 +16,10 @@
 * Fishery selectivity removed for now; r comes from Leslie r.
 * Default shape back to Bmsy/K = 0.4 (JABBA3 default).
 * Step 1 is now **Data** only; steps renumbered (Model results 4 to Forecast 8).
-* Start here: introduction to JABBA3, links, and a clickable workflow diagram;
-  the cards open the explanation tabs, which now follow the five stages
-  (Inputs, Model setup, Fit, Diagnostics, Advice), each section with a button
-  that opens its step in the app.
+* Start here in the FLiccApp style: marine banner (`marine_hero()`,
+  `www/marine.css`), What JABBA3 does and link cards, the JABBA3 workflow
+  diagram (`www/jabba3-workflow.svg`) and the steps of the app; guide tabs
+  Method and assumptions, Workflow (by stage) and References.
 * Settings: random walk on F (from the first index year, or all years as in
   SPiCT) with a prior on its SD; Workflow (Tier 1/2) removed.
 * Priors: optional lognormal q prior, one median per index (suggested from the

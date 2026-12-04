@@ -35,6 +35,7 @@ app_sidebar <- function() {
 
 app_body <- function() {
   dashboardBody(
+    tags$head(tags$link(rel = "stylesheet", href = "marine.css")),
     tags$head(tags$style(HTML("
       .box { border-top-color: #3c8dbc; }
       .content-wrapper { background: #ecf0f5; }
@@ -68,9 +69,25 @@ app_body <- function() {
       .cmptab .binoff { color: #c8cdd0; font-size: 15px; cursor: not-allowed; }
       .prevtab { max-height: 300px; overflow-y: auto; margin-top: 8px; }
       .prevtab table { width: auto; }
-      .guide h2 { font-size: 20px; margin-top: 22px; }
+      /* Start here (as FLiccApp); banner: see www/marine.css (linked in tags$head) */
+      .start { max-width: 1280px; margin: 0 auto; }
+      .start .box { border-radius: 8px; }
+      .start .guide { font-size: 15px; line-height: 1.55; }
+      .lcards { display: flex; flex-direction: column; gap: 8px; }
+      .lcard { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px;
+               color: #0f172a; text-decoration: none; transition: border-color .15s, background .15s; }
+      .lcard:hover, .lcard:focus { border-color: #2b5c9e; background: #f1f6fd; text-decoration: none; color: #0f172a; }
+      .lcard-icon { flex: 0 0 36px; height: 36px; border-radius: 50%; background: #e8f0fb; color: #1e3a5f;
+                    display: flex; align-items: center; justify-content: center; font-size: 16px; }
+      .lcard-title { font-weight: 700; font-size: 14.5px; }
+      .lcard-text { font-size: 13px; color: #475569; }
+      .wf { text-align: center; }
+      .wf img { width: 100%; max-width: 1120px; height: auto; }
+      .guide h3 { font-size: 19px; margin-top: 18px; }
+      .guide h4 { font-size: 16.5px; margin-top: 16px; font-weight: 600; }
       .guide table { border-collapse: collapse; margin: 8px 0; }
-      .guide th, .guide td { border: 1px solid #d8dee2; padding: 4px 8px; font-size: 13px; vertical-align: top; }
+      .guide th, .guide td { border: 1px solid #d8dee2; padding: 5px 9px; font-size: 13.5px; vertical-align: top; }
+      .guide th { background: #f3f6f8; }
       .guide code { color: #22404f; background: #f3f6f8; }
     "))),
     div(style = "display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:14px; margin-bottom:6px;",
