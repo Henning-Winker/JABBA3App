@@ -11,14 +11,19 @@ A step-by-step Shiny app for stock assessment with the JABBA3 Bayesian state-spa
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://henning-winker.github.io/JABBA3App/}
-  \item \url{https://github.com/Henning-Winker/JABBA3App}
-  \item Report bugs at \url{https://github.com/Henning-Winker/JABBA3App/issues}
+  \item \url{https://sschirico.github.io/JABBA3App/}
+  \item \url{https://github.com/sschirico/JABBA3App}
+  \item Report bugs at \url{https://github.com/sschirico/JABBA3App/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: Henning Winker \email{henning.winker@gmail.com}
+\strong{Maintainer}: Sophia Chirico \email{sophia.chirico22@gmail.com} (Food and Agriculture Organization of the United Nations (FAO))
+
+Authors:
+\itemize{
+  \item Henning Winker \email{henning.winker@gmail.com} (Food and Agriculture Organization of the United Nations (FAO))
+}
 
 }
 \keyword{internal}

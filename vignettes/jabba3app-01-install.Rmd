@@ -17,7 +17,7 @@ casimir apps.
 
 ```{r, eval = FALSE}
 install.packages(c("remotes", "shiny", "shinydashboard", "commonmark", "patchwork"))
-remotes::install_github("Henning-Winker/JABBA3App")   # also installs JABBA3
+remotes::install_github("sschirico/JABBA3App")   # also installs JABBA3
 ```
 
 JABBA3 fits its models with RTMB, which compiles C++ code when it is installed
@@ -54,7 +54,7 @@ When a new version of JABBA3 or of the app is released, reinstall and restart R:
 
 ```{r, eval = FALSE}
 remotes::install_github("Henning-Winker/JABBA3")
-remotes::install_github("Henning-Winker/JABBA3App")
+remotes::install_github("sschirico/JABBA3App")
 ```
 
 ## Troubleshooting
