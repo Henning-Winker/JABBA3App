@@ -46,6 +46,7 @@
     <a class="dropdown-item" href="../articles/jabba3app-02-user-guide.html">User guide: the app's bigeye run in a script</a>
     <div class="dropdown-divider"></div>
     <a class="external-link dropdown-item" href="https://henning-winker.github.io/JABBA3/">JABBA3 user guide</a>
+    <a class="external-link dropdown-item" href="https://doi.org/10.1016/j.fishres.2018.03.010">JABBA paper (Winker et al. 2018)</a>
   </div>
 </li>
 <li class="nav-item">
@@ -218,12 +219,19 @@ SD estimated for each index:</p>
 (<code>se.min = 0.2</code>), and the SPiCT form with a prior on sdi
 (<code>obs.error = "spict"</code> with
 <code>jb3_priors(sdi = c(0.2, cv2ls(0.5), 1))</code>).</p>
+<p>A random walk on F (<em>Fishing mortality</em>: random walk, all
+years) and a lognormal q prior (<em>Catchability, q</em>: lognormal
+prior, median in index units per unit of biomass) are set like this:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pr.q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_priors.html" class="external-link">jb3_priors</a></span><span class="op">(</span><span class="va">d</span>, r <span class="op">=</span> <span class="va">r.prior</span>, K <span class="op">=</span> <span class="st">"half+r"</span>, sdf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>                   q <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.1e-6</span>, <span class="fu">cv2ls</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.1e-6</span>, <span class="fu">cv2ls</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit.f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jabba3.html" class="external-link">jabba3</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">pr.q</span>, <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_model.html" class="external-link">jb3_model</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="st">"pella"</span>, BmsyK <span class="op">=</span> <span class="va">BmsyK</span>, frw <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
 <h2 id="run-model">Run model<a class="anchor" aria-label="anchor" href="#run-model"></a>
 </h2>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jabba3.html" class="external-link">jabba3</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">pr</span>, <span class="va">mo</span>, ndraws <span class="op">=</span> <span class="fl">1000</span>, run <span class="op">=</span> <span class="st">"Run 1"</span><span class="op">)</span></span>
 <span><span class="va">fit</span><span class="op">$</span><span class="va">convergence</span><span class="op">$</span><span class="va">tier</span></span>
 <span><span class="co">#&gt; [1] "ok"</span></span></code></pre></div>
@@ -233,16 +241,16 @@ SD estimated for each index:</p>
 </h2>
 <p>The summary plot of the <em>Summary</em> tab, then the <em>Fit and
 production</em> and <em>Tables</em> tabs:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jabbaplot3.html" class="external-link">jabbaplot3</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 <p><img src="jabba3app-02-user-guide_files/figure-html/summary-1.png" width="100%"></p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_fits.html" class="external-link">jbplot_fits</a></span><span class="op">(</span><span class="va">fit</span>, years <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="jabba3app-02-user-guide_files/figure-html/results-1.png" width="100%"></p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_spphase.html" class="external-link">jbplot_spphase</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 <p><img src="jabba3app-02-user-guide_files/figure-html/results-2.png" width="100%"></p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_partable.html" class="external-link">jb3_partable</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      run           par          est          lci          uci         cv</span></span>
 <span><span class="co">#&gt; 1  Run 1             K 1.075711e+06 6.445323e+05 1.795338e+06 0.26133256</span></span>
@@ -266,7 +274,7 @@ production</em> and <em>Tables</em> tabs:</p>
 <div class="section level2">
 <h2 id="check-the-fit">5. Check the fit<a class="anchor" aria-label="anchor" href="#check-the-fit"></a>
 </h2>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_convergence.html" class="external-link">jb3_convergence</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                       check    value pass</span></span>
 <span><span class="co">#&gt; 1            optimiser code 0.00e+00 TRUE</span></span>
@@ -282,7 +290,7 @@ production</em> and <em>Tables</em> tabs:</p>
 <span><span class="co">#&gt; 5 expected further decrease of the objective by a Newton step (&lt; 0.001 ok, &lt;= 0.1 warning)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_runs.html" class="external-link">jbplot_runs</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 <p><img src="jabba3app-02-user-guide_files/figure-html/checks-1.png" width="100%"></p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_diags.html" class="external-link">jb3_diags</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       index  n       RMSE      SDNR runs.p out.3sig    bias.p  LjungBox.p</span></span>
 <span><span class="co">#&gt; 1 JR2_early 20 0.09635549 0.5584203  0.106        0 0.7234448 0.662329372</span></span>
@@ -296,11 +304,11 @@ production</em> and <em>Tables</em> tabs:</p>
 one set of peels and derives the hindcast from them;
 <code><a href="https://rdrr.io/pkg/JABBA3/man/jb3_hindcast.html" class="external-link">jb3_hindcast()</a></code> refits with only the index removed and gives
 nearly the same MASE:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_retro.html" class="external-link">jb3_retro</a></span><span class="op">(</span><span class="va">fit</span>, n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_retro.html" class="external-link">jbplot_retro</a></span><span class="op">(</span><span class="va">rt</span><span class="op">)</span></span></code></pre></div>
 <p><img src="jabba3app-02-user-guide_files/figure-html/retro-1.png" width="100%"></p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rt</span><span class="op">$</span><span class="va">rho</span></span>
 <span><span class="co">#&gt;         quant         rho</span></span>
 <span><span class="co">#&gt; B           B -0.02980447</span></span>
@@ -310,7 +318,7 @@ nearly the same MASE:</p>
 <span><span class="va">hc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_hindcast.html" class="external-link">jb3_hindcast</a></span><span class="op">(</span><span class="va">fit</span>, n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_hcxval.html" class="external-link">jbplot_hcxval</a></span><span class="op">(</span><span class="va">hc</span>, nyears <span class="op">=</span> <span class="va">hc</span><span class="op">$</span><span class="va">n</span><span class="op">)</span></span></code></pre></div>
 <p><img src="jabba3app-02-user-guide_files/figure-html/retro-2.png" width="100%"></p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hc</span><span class="op">$</span><span class="va">mase</span></span>
 <span><span class="co">#&gt;               index     MASE MASE.adj    MAE.PR  MAE.base n.eval</span></span>
 <span><span class="co">#&gt; JR2_early JR2_early       NA       NA        NA        NA      0</span></span>
@@ -322,7 +330,7 @@ nearly the same MASE:</p>
 <p>Run 2 with the <em>Recommended</em> starting point (the lag at the
 age at maturity and persistent process error), the other settings
 unchanged:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mo2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_model.html" class="external-link">jb3_model</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="st">"pella"</span>, BmsyK <span class="op">=</span> <span class="va">BmsyK</span>, lag <span class="op">=</span> <span class="va">lag</span>, rho <span class="op">=</span> <span class="va">rho</span>,</span>
 <span>                 catch.error <span class="op">=</span> <span class="cn">TRUE</span>, sdc <span class="op">=</span> <span class="fl">0.1</span>, obs.error <span class="op">=</span> <span class="st">"additive"</span><span class="op">)</span></span>
 <span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jabba3.html" class="external-link">jabba3</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">pr</span>, <span class="va">mo2</span>, ndraws <span class="op">=</span> <span class="fl">1000</span>, run <span class="op">=</span> <span class="st">"Run 2"</span><span class="op">)</span></span>
@@ -330,7 +338,7 @@ unchanged:</p>
 <span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_trj.html" class="external-link">jbplot_trj</a></span><span class="op">(</span><span class="va">fits</span>, type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"B/Bmsy"</span>, <span class="st">"F/Fmsy"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="jabba3app-02-user-guide_files/figure-html/compare-1.png" width="100%"></p>
 <p>An ensemble with equal weights:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_weights.html" class="external-link">jb3_weights</a></span><span class="op">(</span><span class="va">fits</span>, weight <span class="op">=</span> <span class="st">"equal"</span><span class="op">)</span></span>
 <span><span class="va">ens</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_ensemble.html" class="external-link">jb3_ensemble</a></span><span class="op">(</span><span class="va">fits</span>, weights <span class="op">=</span> <span class="va">w</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_ensemble.html" class="external-link">jbplot_ensemble</a></span><span class="op">(</span><span class="va">ens</span><span class="op">)</span></span></code></pre></div>
@@ -341,10 +349,10 @@ unchanged:</p>
 </h2>
 <p>The advice trajectories with the threshold and limit, and the Kobe
 plot in the final year:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_advice.html" class="external-link">jbplot_advice</a></span><span class="op">(</span><span class="va">fit</span>, bthr <span class="op">=</span> <span class="fl">0.5</span>, blim <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span></code></pre></div>
 <p><img src="jabba3app-02-user-guide_files/figure-html/stockstatus-1.png" width="100%"></p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_kobe.html" class="external-link">jbplot_kobe</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 <p><img src="jabba3app-02-user-guide_files/figure-html/kobe-1.png" width="100%"></p>
 </div>
@@ -354,11 +362,11 @@ plot in the final year:</p>
 <p>Projections at 0 to 1.25 × Fmsy for ten years, the Kobe II matrix
 (ICCAT style), and catch advice from a harvest control rule with the
 target at Fmsy, the trigger at 0.5 Bmsy and the limit at 0.3 Bmsy:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_project.html" class="external-link">jb3_project</a></span><span class="op">(</span><span class="va">fit</span>, fmsy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">1</span>, <span class="fl">1.25</span><span class="op">)</span>, nyears <span class="op">=</span> <span class="fl">10</span>, imp.years <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jbplot_projection.html" class="external-link">jbplot_projection</a></span><span class="op">(</span><span class="va">pj</span>, bthr <span class="op">=</span> <span class="fl">0.5</span>, blim <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span></code></pre></div>
 <p><img src="jabba3app-02-user-guide_files/figure-html/forecast-1.png" width="100%"></p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/JABBA3/man/jb3_kobematrix.html" class="external-link">jb3_kobematrix</a></span><span class="op">(</span><span class="va">pj</span>, what <span class="op">=</span> <span class="st">"all"</span>, percent <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; a) Probability that F &lt; Fmsy (%)</span></span>
 <span><span class="co">#&gt;  F/Fmsy 2018 2019 2020 2021 2022 2023 2024 2025 2026 2027</span></span>

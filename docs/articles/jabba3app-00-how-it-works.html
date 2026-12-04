@@ -46,6 +46,7 @@
     <a class="dropdown-item" href="../articles/jabba3app-02-user-guide.html">User guide: the app's bigeye run in a script</a>
     <div class="dropdown-divider"></div>
     <a class="external-link dropdown-item" href="https://henning-winker.github.io/JABBA3/">JABBA3 user guide</a>
+    <a class="external-link dropdown-item" href="https://doi.org/10.1016/j.fishres.2018.03.010">JABBA paper (Winker et al. 2018)</a>
   </div>
 </li>
 <li class="nav-item">
@@ -88,30 +89,67 @@
     
     
 <p>This article is the app’s own guide (its <strong>Start here</strong>
-step), step by step. To install the app and start it see
+step). To install the app and start it see
 <code><a href="../articles/jabba3app-01-install.html">vignette("jabba3app-01-install")</a></code>; to repeat an app run in a
-script see <code><a href="../articles/jabba3app-02-user-guide.html">vignette("jabba3app-02-user-guide")</a></code>.</p>
-<!-- The app's Guide tab and the package article "How the app works" both read this file. The app finds sections by their "## " heading, so keep the numbers at the start of the step headings. -->
+script see <code><a href="../articles/jabba3app-02-user-guide.html">vignette("jabba3app-02-user-guide")</a></code>. The model
+itself, its options and diagnostics are described in the <a href="https://henning-winker.github.io/JABBA3/" class="external-link">JABBA3 user
+guide</a>.</p>
+<div class="float">
+<img src="figures/jabba3-workflow.svg" style="width:100.0%" alt="The JABBA3 workflow: inputs, the three model components of jabba3() and outputs. Age-structured priors from fishery selectivity, seasonal and spatial models are available in JABBA3 scripts; the app does not take them yet."><div class="figcaption">The JABBA3 workflow: inputs, the three model
+components of <code>jabba3()</code> and outputs. Age-structured priors
+from fishery selectivity, seasonal and spatial models are available in
+JABBA3 scripts; the app does not take them yet.</div>
+</div>
 <div class="section level2">
-<h2 id="what-the-app-does">What the app does<a class="anchor" aria-label="anchor" href="#what-the-app-does"></a>
+<h2 id="what-jabba3-does">What JABBA3 does<a class="anchor" aria-label="anchor" href="#what-jabba3-does"></a>
 </h2>
-<p>The app runs a stock assessment with <strong>JABBA3</strong>, a
-Bayesian state-space surplus production model. A surplus production
-model follows the exploitable biomass of a stock over time: each year
-the biomass grows by its surplus production, which depends on how large
-the stock is relative to its unfished size (carrying capacity, K) and on
-its growth rate (r), and falls by the catch. One or more abundance
-indices (for example, catch per unit effort or a survey) tell the model
-how biomass changed. Process error lets biomass depart from the
-deterministic path, so good and bad years are allowed.</p>
+<p><strong>JABBA3</strong> (Just Another Bayesian Biomass Assessment,
+version 3) is a Bayesian state-space <strong>surplus production
+model</strong>. It follows the exploitable biomass of a stock from the
+catch and one or more abundance indices: each year the biomass grows by
+its surplus production, which depends on how large the stock is relative
+to its unfished size (carrying capacity, K) and on its growth rate (r),
+and falls by the catch. The indices tell the model how biomass changed.
+From these, JABBA3 estimates <strong>stock status</strong> (B/Bmsy and
+F/Fmsy) with its uncertainty, and the catch that would keep or bring the
+stock to its target.</p>
+<p>JABBA3 builds on JABBA (Winker, Carvalho and Kapur 2018), which has
+been used widely in tuna RFMO and other assessments, and reimplements it
+in RTMB (Kristensen et al. 2016): a fit takes seconds, with full
+posteriors by NUTS when needed. It adds what age-structured populations
+need and JABBA lacked:</p>
+<ul>
+<li>
+<strong>process error from life history</strong>: the harvest rate
+at MSY (Hmsy) sets its size, generation time its persistence (AR(1)),
+and the age at maturity a <strong>production lag</strong>;</li>
+<li>
+<strong>priors that stay consistent</strong>: r = m × Hmsy for the
+chosen shape (Bmsy/K), so changing the shape keeps the same Hmsy and
+process error;</li>
+<li>
+<strong>diagnostics</strong> for the fit (residuals, runs tests),
+its consistency (retrospective) and its prediction skill (hindcast),
+ensembles across runs, and projections with Kobe II matrices and harvest
+control rules.</li>
+</ul>
+<p>JABBA3 is an R package built on RTMB and FLR, so its results can go
+straight into management strategy evaluation.</p>
+</div>
+<div class="section level2">
+<h2 id="the-app">The app<a class="anchor" aria-label="anchor" href="#the-app"></a>
+</h2>
+<p>The app runs a JABBA3 assessment step by step: load the data, set up
+the model from life history, run it, check the fit, compare runs, read
+stock status and forecast. Every step calls a JABBA3 function, so a run
+in the app can be repeated in a script (see the user guide article on
+the app’s website).</p>
 <p>By default the app fits <strong>standard JABBA</strong> (Bmsy/K =
 0.4, no production lag, independent process error), with the priors on
 r, K and the process error derived from life history. The
 <strong>recommended starting point</strong> of the JABBA3 manuscript (a
 production lag at the age at maturity and persistent AR(1) process
-error) is one setting away, for a sensitivity run. Every step calls a
-JABBA3 function, so a run in the app can be repeated in a script (see
-the user guide article).</p>
+error) is one setting away, for a sensitivity run.</p>
 <p>Steps marked * in the left panel are required. Steps 4 to 8 show
 results once the model has run.</p>
 <table class="table">
@@ -142,8 +180,8 @@ results once the model has run.</p>
 <tr class="odd">
 <td>3 Model setup *</td>
 <td>Priors: life history, shape, r, Hmsy, process error, K, starting
-biomass, status priors. Settings: starting point, lag, persistence,
-catch and observation error. Summary</td>
+biomass, q, status priors. Settings: starting point, lag, persistence,
+fishing mortality process, catch and observation error. Summary</td>
 <td>
 <code>jb3_leslie()</code>, <code>jb3_rho_gt()</code>,
 <code>jb3_priors()</code>, <code>jb3_kr()</code>,
@@ -201,90 +239,84 @@ year</td>
 </table>
 </div>
 <div class="section level2">
-<h2 id="data">1. Data<a class="anchor" aria-label="anchor" href="#data"></a>
+<h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a>
 </h2>
-<p>Upload one csv file in long format: one row per record, with five
-columns.</p>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr class="header">
-<th>Column</th>
-<th>Content</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>year</td>
-<td>the year of the record</td>
-</tr>
-<tr class="even">
-<td>type</td>
-<td>
-<code>Catch</code> or <code>Index</code>
-</td>
-</tr>
-<tr class="odd">
-<td>series</td>
-<td>a name for each catch series or index (catch series are summed)</td>
-</tr>
-<tr class="even">
-<td>value</td>
-<td>catch, or the index value</td>
-</tr>
-<tr class="odd">
-<td>se</td>
-<td>log-scale standard error of an index value; may be left blank</td>
-</tr>
-</tbody>
-</table>
-<p>Leave out years with no observation rather than entering zero. Catch
-must be given for every year of the catch series. Once loaded, the data
-are previewed in two tabs: <strong>Catch</strong> (the catch by year,
-with a bar plot) and <strong>Index</strong> (each index as value ±
-standard error, with the indices scaled to their mean). The blank
-template and the bigeye example can be downloaded here, or copied with
+<p><strong>Process.</strong> Biomass relative to K, P = B/K, follows a
+Pella-Tomlinson surplus production model with shape m (Bmsy/K =
+m^(1/(1−m)); Schaefer m = 2, Bmsy/K 0.5; Fox m → 1, Bmsy/K 0.37; JABBA3
+default Bmsy/K 0.4, m ≈ 1.19). Production in a year depends on the
+biomass L years earlier (the production lag; L = 0 in standard JABBA),
+and the catch is removed. Process deviations are lognormal with SD σ and
+follow an AR(1) process with persistence ρ (ρ = 0 is the independent
+process error of standard JABBA and SPiCT). Fishing mortality is
+conditioned on the catch, or follows a random walk (SPiCT-like). Catch
+is observed with lognormal error (CV 0.1 by default).</p>
+<p><strong>Observation.</strong> Each index is proportional to biomass,
+I = q B, with lognormal error. Additive form (as JABBA): total SD =
+sqrt(se² + extra SD²), with the input standard errors and an extra SD
+estimated for each index; SPiCT form: SD = sdi × se.</p>
+<p><strong>Priors, from life history.</strong></p>
+<ul>
+<li>
+<strong>Hmsy</strong>, the harvest rate at MSY, is the common
+currency: Hmsy = r / m.</li>
+<li>
+<strong>r</strong> = m × Hmsy, with Hmsy approximated by Leslie r /
+2 (Fmsy ≈ rmax / 2) from life history (<code>jb3_leslie()</code>), or
+entered; lognormal with a CV (default 0.5).</li>
+<li>
+<strong>Process error SD</strong>: σ_LH = σR × min(0.9 Hmsy, 1.15),
+the process SD expected from recruitment variability alone, placed at
+the 2.5th percentile of a lognormal prior with log-SD 0.3, so the prior
+median is 1.8 σ_LH (σR = 0.5 when unknown). Fitted across 486 bony-fish
+species of the FAO SOFIA list (JABBA3 manuscript).</li>
+<li>
+<strong>Persistence</strong> ρ = exp(−2.2 / GT), with GT the
+generation time; the production lag is the age at 50% maturity,
+rounded.</li>
+<li>
+<strong>K</strong>: one-sided, flat below the median predicted from
+r across 73 ICES stocks (<code>jb3_kr()</code>) and lognormal above (CV
+1); <strong>B1/K</strong>: 0.9 (CV 0.25); <strong>q</strong>: flat on
+log q, or lognormal.</li>
+</ul>
+<p><strong>Estimation.</strong> The states are random effects integrated
+out by the Laplace approximation, and the parameters are estimated at
+the posterior mode (RTMB); NUTS (tmbstan) samples the full posterior for
+final runs. Estimates are reported with 95% intervals from draws.</p>
+<p><strong>What the app does not do (yet).</strong> Age-structured
+priors from fishery selectivity (<code>jb3_asem_prior()</code>),
+seasonal time steps and spatial or multispecies models are available in
+JABBA3 scripts but not in the app.</p>
+</div>
+<div class="section level2">
+<h2 id="workflow">Workflow<a class="anchor" aria-label="anchor" href="#workflow"></a>
+</h2>
+<p>The workflow has five stages, as in the diagram on the Start here
+page. The step numbers are those in the left panel.</p>
+<div class="section level3">
+<h3 id="inputs">Inputs<a class="anchor" aria-label="anchor" href="#inputs"></a>
+</h3>
+<div class="section level4">
+<h4 id="data-step-1">Data (step 1)<a class="anchor" aria-label="anchor" href="#data-step-1"></a>
+</h4>
+<p>Upload one csv file of catch and indices (see Data format). Leave out
+years with no observation rather than entering zero. Catch must be given
+for every year of the catch series. Once loaded, the data are previewed
+in two tabs: <strong>Catch</strong> (the catch by year, with a bar plot)
+and <strong>Index</strong> (each index as value ± standard error, with
+the indices scaled to their mean). The blank template and the bigeye
+example can be downloaded here, or copied with
 <code><a href="../reference/jabba3app_templates.html">jabba3app_templates()</a></code>. Ticking <strong>Use example
 data</strong> loads Atlantic bigeye tuna (ICCAT, from the
 <code>iccat</code> dataset in JABBA3) and fills in approximate bigeye
 biology in Model setup.</p>
 </div>
-<div class="section level2">
-<h2 id="explore-data">2. Explore data<a class="anchor" aria-label="anchor" href="#explore-data"></a>
-</h2>
-<p>This step looks at the data before any model is fitted. It changes
-the model only when the joint index is ticked.</p>
-<ul>
-<li>
-<strong>Catch and indices</strong>: the series, and each index
-scaled to its mean with 95% intervals. Warning signs: indices flat while
-catch changes (r and K are then hard to separate), indices that disagree
-where they overlap, very small standard errors (below 0.05), and gaps or
-reconstructed early catch.</li>
-<li>
-<strong>Index agreement</strong>: fits one shared trend to all
-indices (<code>jb3_trend()</code>, the JARA method built into JABBA3;
-variance weighting Model (default: an extra SD per index), Equal or
-Fixed), with the correlation between indices and the catchability of
-each index relative to the first. A shift in relative catchability often
-points to a change in vessels, gear or fishing method.</li>
-<li>
-<strong>Joint index</strong>: combines the indices into one series
-with its own standard errors (<code>jb3_jointindex()</code>). Ticking
-<strong>Use the joint index</strong> replaces the separate indices in
-the fit; the data loaded in step 1 stay as they are.</li>
-</ul>
-</div>
-<div class="section level2">
-<h2 id="model-setup">3. Model setup<a class="anchor" aria-label="anchor" href="#model-setup"></a>
-</h2>
-<p>Model setup has three tabs: <strong>Priors</strong>,
-<strong>Settings</strong> and <strong>Summary</strong>. JABBA3 is
-Bayesian: every estimate combines the data with the priors. Every prior
-has a median and a CV, prefilled with the default and editable; CVs are
-converted to log-scale SDs, sqrt(log(1 + CV²)).</p>
-<p><strong>Priors, 1. Life history.</strong> Linf, k, M, L50 and the
+<div class="section level4">
+<h4 id="biology-step-3-priors">Biology (step 3, Priors)<a class="anchor" aria-label="anchor" href="#biology-step-3-priors"></a>
+</h4>
+<p>Life history is entered at the top of Model setup › Priors, because
+it is the starting point of the priors. Linf, k, M, L50 and the
 weight-length parameters a and b are required; t0, L95, steepness and
 the maximum age are optional (defaults: t0 = −0.5, L95 = L50 + 0.2 Linf,
 steepness 0.7, maximum age where 1% of a cohort survives). Lengths are
@@ -298,9 +330,22 @@ Sources: FishBase and SeaLifeBase, FishLife (predicted parameters for
 any fish species, from its taxonomy), regional assessments and published
 growth and maturity studies; natural mortality can come from empirical
 estimators (for example, Then et al. 2015).</p>
-<p><strong>Priors, 2. Productivity: shape, r and Hmsy.</strong> The
-three are linked: Hmsy = r / m, where m is the Pella-Tomlinson shape
-that gives the chosen Bmsy/K.</p>
+</div>
+</div>
+<div class="section level3">
+<h3 id="model-setup-step-3">Model setup (step 3)<a class="anchor" aria-label="anchor" href="#model-setup-step-3"></a>
+</h3>
+<div class="section level4">
+<h4 id="priors">Priors<a class="anchor" aria-label="anchor" href="#priors"></a>
+</h4>
+<p>Model setup has three tabs: <strong>Priors</strong>,
+<strong>Settings</strong> and <strong>Summary</strong>. JABBA3 is
+Bayesian: every estimate combines the data with the priors. Every prior
+has a median and a CV, prefilled with the default and editable; CVs are
+converted to log-scale SDs, sqrt(log(1 + CV²)).</p>
+<p><strong>Shape, r and Hmsy.</strong> The three are linked: Hmsy = r /
+m, where m is the Pella-Tomlinson shape that gives the chosen
+Bmsy/K.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -342,17 +387,17 @@ changes with the shape; or Enter manually</td>
 which ages the fishery takes, and can be wrong by a factor of two. An r
 from an age-structured equilibrium (for example
 <code>jb3_asem_prior()</code> in a script) can be entered manually.</p>
-<p><strong>Priors, 3. Process error, from Hmsy.</strong> The process
-error SD is predicted from Hmsy (JABBA3 manuscript): σ_LH = σR × min(0.9
-Hmsy, 1.15) is the process SD expected from recruitment variability
-alone, and is placed at the 2.5th percentile of a lognormal prior with
-log-SD 0.3 (CV 0.31), so the median is 1.8 σ_LH. σR is 0.5 when unknown.
-A different CV keeps σ_LH at the 2.5th percentile, so the median moves
-with it; the median can also be entered. Because the prior follows Hmsy,
-a change of the r prior or of the shape carries over to the process
-error. Persistence ρ and the lag from life history are shown here and
-applied in Settings with the Recommended starting point.</p>
-<p><strong>Priors, 4. Scale and starting biomass.</strong></p>
+<p><strong>Process error, from Hmsy.</strong> The process error SD is
+predicted from Hmsy (JABBA3 manuscript): σ_LH = σR × min(0.9 Hmsy, 1.15)
+is the process SD expected from recruitment variability alone, and is
+placed at the 2.5th percentile of a lognormal prior with log-SD 0.3 (CV
+0.31), so the median is 1.8 σ_LH. σR is 0.5 when unknown. A different CV
+keeps σ_LH at the 2.5th percentile, so the median moves with it; the
+median can also be entered. Because the prior follows Hmsy, a change of
+the r prior or of the shape carries over to the process error.
+Persistence ρ and the lag from life history are shown here and applied
+in Settings with the Recommended starting point.</p>
+<p><strong>Scale and starting biomass.</strong></p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -380,19 +425,25 @@ Enter manually</td>
 </tr>
 <tr class="odd">
 <td>Catchability, q</td>
-<td>flat on log q, one per index or catchability group</td>
-<td></td>
+<td>flat on log q (default); or a lognormal prior with one median per
+index (catchability group) and a CV. The median is in index units per
+unit of biomass (catch units), so the app suggests mean(index) / (0.5 ×
+K prior median), the index at half of K on average</td>
+<td>flat</td>
 </tr>
 </tbody>
 </table>
 <p>The default B1/K of 0.9 assumes the catch series starts near the
 beginning of the fishery. If fishing was already heavy before the first
 year, a lower value is needed.</p>
-<p><strong>Priors, 5. Status priors (optional)</strong> add independent
-information on status in a given year (B/Bmsy, B/K or F/Fmsy, with a
-median and a CV), for example from a survey or expert judgement
+<p><strong>Status priors (optional)</strong> add independent information
+on status in a given year (B/Bmsy, B/K or F/Fmsy, with a median and a
+CV), for example from a survey or expert judgement
 (<code>jb3_bprior()</code>).</p>
-<p><strong>Settings.</strong></p>
+</div>
+<div class="section level4">
+<h4 id="errors-and-structure-settings">Errors and structure (Settings)<a class="anchor" aria-label="anchor" href="#errors-and-structure-settings"></a>
+</h4>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -424,35 +475,43 @@ Enter manually</td>
 <td>0</td>
 </tr>
 <tr class="even">
+<td>Fishing mortality</td>
+<td>Catch-conditioned (as JABBA); random walk on log F from the first
+index year; random walk in all years (SPiCT-like), with a lognormal
+prior on its SD sdf (median 0.3, CV 1.3)
+(<code>jb3_model(frw = )</code>)</td>
+<td>catch-conditioned</td>
+</tr>
+<tr class="odd">
 <td>Catch error</td>
 <td>on (SD 0.1) or off</td>
 <td>on</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Observation error form</td>
 <td>Additive: total SD = sqrt(se² + extra SD²), as JABBA; SPiCT form: SD
 = sdi × se</td>
 <td>Additive</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Additional variance (additive)</td>
 <td>Estimate an extra SD per index (or variance group); Fixed: input SEs
 only (<code>sdi.est = FALSE</code>)</td>
 <td>Estimate</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Minimum observation SD</td>
 <td>JABBA default (0.001 with SEs, 0.1 without); Enter value
 (<code>se.min</code>)</td>
 <td>JABBA default</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Prior on sdi (SPiCT form)</td>
 <td>Off (flat on log sdi); On, with a median and a CV for all indices
 (<code>jb3_priors(sdi = )</code>)</td>
 <td>Off</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Draws for intervals</td>
 <td>200 to 5000</td>
 <td>1000</td>
@@ -469,19 +528,51 @@ is known exactly, as in simulation testing. Raise the minimum
 observation SD to stop an index with very small standard errors from
 dominating the fit. Use the SPiCT form when the supplied standard errors
 are unreliable, or to compare with a SPiCT assessment.</p>
-<p><strong>Advanced options</strong> are for experienced users: the Tier
-1 and Tier 2 workflows of the BioProcDyn protocol, random-walk or
-depletion-dependent process error, and catchability or variance groups
-shared by several indices. Change one at a time, as a new run, and
-compare it with the previous run.</p>
+<p>A random walk on F makes the harvest rate smooth from year to year;
+this identifies the scale K when the data say little about it, as in
+SPiCT. Use it with catch error on.</p>
+<p><strong>Advanced options</strong> are for experienced users:
+random-walk or depletion-dependent process error, and catchability or
+variance groups shared by several indices. Change one at a time, as a
+new run, and compare it with the previous run.</p>
 <p><strong>Summary</strong> shows every prior of the next run as a card
 with its median and CV (r, Bmsy/K, m, Hmsy, process error SD, ρ, lag, K,
 B1/K, q, the SPiCT sdi prior when on, and status priors), and the main
-settings.</p>
+settings, including the fishing mortality process.</p>
 </div>
-<div class="section level2">
-<h2 id="run-model">Run model<a class="anchor" aria-label="anchor" href="#run-model"></a>
-</h2>
+</div>
+<div class="section level3">
+<h3 id="fit">Fit<a class="anchor" aria-label="anchor" href="#fit"></a>
+</h3>
+<div class="section level4">
+<h4 id="explore-data-step-2">Explore data (step 2)<a class="anchor" aria-label="anchor" href="#explore-data-step-2"></a>
+</h4>
+<p>This step looks at the data before any model is fitted. It changes
+the model only when the joint index is ticked.</p>
+<ul>
+<li>
+<strong>Catch and indices</strong>: the series, and each index
+scaled to its mean with 95% intervals. Warning signs: indices flat while
+catch changes (r and K are then hard to separate), indices that disagree
+where they overlap, very small standard errors (below 0.05), and gaps or
+reconstructed early catch.</li>
+<li>
+<strong>Index agreement</strong>: fits one shared trend to all
+indices (<code>jb3_trend()</code>, the JARA method built into JABBA3;
+variance weighting Model (default: an extra SD per index), Equal or
+Fixed), with the correlation between indices and the catchability of
+each index relative to the first. A shift in relative catchability often
+points to a change in vessels, gear or fishing method.</li>
+<li>
+<strong>Joint index</strong>: combines the indices into one series
+with its own standard errors (<code>jb3_jointindex()</code>). Ticking
+<strong>Use the joint index</strong> replaces the separate indices in
+the fit; the data loaded in step 1 stay as they are.</li>
+</ul>
+</div>
+<div class="section level4">
+<h4 id="run-and-results-step-4">Run and results (step 4)<a class="anchor" aria-label="anchor" href="#run-and-results-step-4"></a>
+</h4>
 <p>The left panel shows a checklist of what is still missing.
 <strong>Run model</strong> fits the model with <code>jabba3()</code> (a
 few seconds), saves the run under the name typed above the button (or
@@ -490,10 +581,6 @@ Run 1, Run 2, …) and opens Model results. Up to six runs are kept;
 the top shows which run is displayed, whether it converged, and whether
 settings have changed since the last run (Model out of date).
 <strong>Start over</strong> clears everything.</p>
-</div>
-<div class="section level2">
-<h2 id="model-results">4. Model results<a class="anchor" aria-label="anchor" href="#model-results"></a>
-</h2>
 <ul>
 <li>
 <strong>Summary</strong>: B/Bmsy, F/Fmsy and MSY in the final year,
@@ -513,9 +600,19 @@ series, each downloadable as csv.</li>
 <p>Estimates are the posterior mode with 95% intervals. Check the fit
 (step 5) before relying on them.</p>
 </div>
-<div class="section level2">
-<h2 id="check-the-fit">5. Check the fit<a class="anchor" aria-label="anchor" href="#check-the-fit"></a>
-</h2>
+</div>
+<div class="section level3">
+<h3 id="diagnostics">Diagnostics<a class="anchor" aria-label="anchor" href="#diagnostics"></a>
+</h3>
+<div class="section level4">
+<h4 id="check-the-fit-step-5">Check the fit (step 5)<a class="anchor" aria-label="anchor" href="#check-the-fit-step-5"></a>
+</h4>
+<p>A fit can look plausible and still be wrong, so step 5 asks three
+questions: <strong>how good is the fit</strong> (residuals), <strong>how
+consistent is it</strong> as years are added (retrospective), and
+<strong>can it predict</strong> data it has not seen (hindcast). The
+Summary tab lists every check as Pass or Check; Check means look more
+closely, not that the model is wrong.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -562,27 +659,55 @@ Hessian?</td>
 </tr>
 <tr class="odd">
 <td>Hindcast</td>
-<td>can the model predict index values it has not seen? (from the
-retrospective peels)</td>
+<td>can the model predict index values it has not seen?</td>
 <td>MASE above 1 (worse than a naive forecast)</td>
 </tr>
 </tbody>
 </table>
-<p>Pass and Check use the thresholds in the JABBA3 user guide; Check
-means look more closely, not that the model is wrong. Retrospective and
-hindcast analyses share one set of refits (peels), run when either
-button is pressed: each peel removes the last 1 to n years of data, and
-its one-year projection predicts the index in the first removed year. A
-refit is needed only for a different number of peels. The hindcast plot
-shows the 95% intervals of the observations (from the total observation
-SD of the fit) by default. On bigeye, the MASE from the peels agrees
-within 0.02 with <code>jb3_hindcast()</code>, which refits with only the
-index removed. Residual tests check the error assumptions; they can miss
-structural problems such as an omitted lag.</p>
 </div>
-<div class="section level2">
-<h2 id="compare-runs">6. Compare runs<a class="anchor" aria-label="anchor" href="#compare-runs"></a>
-</h2>
+<div class="section level4">
+<h4 id="residuals">Residuals<a class="anchor" aria-label="anchor" href="#residuals"></a>
+</h4>
+<p><strong>How good is the fit?</strong> Residuals are the differences
+between the observed and the fitted index values, on the log scale. If
+the model and its error assumptions are right, they scatter randomly
+around zero. The runs test checks for long runs on one side of zero (a
+pattern the model misses); one-step-ahead (OSA) residuals test for bias,
+autocorrelation and non-normality. The process deviations show how far
+biomass had to depart from the production curve each year: long runs
+above or below zero suggest the production function misses part of the
+dynamics, for example a production lag or a regime shift. Residual tests
+check the error assumptions; they can miss structural problems such as
+an omitted lag.</p>
+</div>
+<div class="section level4">
+<h4 id="retrospective">Retrospective<a class="anchor" aria-label="anchor" href="#retrospective"></a>
+</h4>
+<p><strong>How consistent is the fit as years are added?</strong> The
+model is refitted several times, each time with the last year of data
+removed (a peel). If the estimates of B/Bmsy and F/Fmsy shift in the
+same direction with every peel, the assessment is systematically revised
+as new data arrive. Mohn’s rho summarises the average relative shift;
+values of B/Bmsy outside −0.15 to 0.2 call for a closer look.</p>
+</div>
+<div class="section level4">
+<h4 id="hindcast">Hindcast<a class="anchor" aria-label="anchor" href="#hindcast"></a>
+</h4>
+<p><strong>Can the model predict?</strong> Each retrospective peel
+projects the stock one year ahead and predicts the index of the first
+removed year, which the peel has not seen. The mean absolute scaled
+error (MASE) compares these predictions with a naive forecast (this
+year’s index equals last year’s): below 1, the model predicts better
+than the naive forecast. Retrospective and hindcast share one set of
+refits, run when either button is pressed; a refit is needed only for a
+different number of peels. The hindcast plot shows the 95% intervals of
+the observations by default. On bigeye, the MASE from the peels agrees
+within 0.02 with <code>jb3_hindcast()</code>, which refits with only the
+index removed.</p>
+</div>
+<div class="section level4">
+<h4 id="compare-runs-step-6">Compare runs (step 6)<a class="anchor" aria-label="anchor" href="#compare-runs-step-6"></a>
+</h4>
 <p>Each run is kept with its settings, and the table lists what changed
 from the run before. The bin symbol removes a run (not the run shown).
 Settings carry over between runs, so a sensitivity run only needs the
@@ -591,12 +716,17 @@ changed setting. Selected runs can be plotted together.</p>
 so advice reflects uncertainty about model choices as well as about the
 data. Weights are equal, or score-based: runs that pass the runs tests
 and residual checks (and, where run for every selected run, the
-retrospective and hindcast checks) get more weight. The ensemble can be
-used in Forecast.</p>
+retrospective and hindcast checks) get more weight. The ensemble updates
+as runs are selected, and is shown by run (each run with the ensemble)
+or as the joint ensemble only. It can be used in Forecast.</p>
 </div>
-<div class="section level2">
-<h2 id="stock-status">7. Stock status<a class="anchor" aria-label="anchor" href="#stock-status"></a>
-</h2>
+</div>
+<div class="section level3">
+<h3 id="advice">Advice<a class="anchor" aria-label="anchor" href="#advice"></a>
+</h3>
+<div class="section level4">
+<h4 id="stock-status-step-7">Stock status (step 7)<a class="anchor" aria-label="anchor" href="#stock-status-step-7"></a>
+</h4>
 <ul>
 <li>
 <strong>Trajectories (advice plot)</strong>: B/Bmsy, F/Fmsy and
@@ -614,9 +744,9 @@ biplot with the zones of a hockey-stick harvest control rule
 default).</li>
 </ul>
 </div>
-<div class="section level2">
-<h2 id="forecast">8. Forecast<a class="anchor" aria-label="anchor" href="#forecast"></a>
-</h2>
+<div class="section level4">
+<h4 id="forecast-step-8">Forecast (step 8)<a class="anchor" aria-label="anchor" href="#forecast-step-8"></a>
+</h4>
 <ul>
 <li>
 <strong>Projections</strong>: scenarios of fishing mortality
@@ -639,6 +769,82 @@ ICES rule uses the 35th percentile).</li>
 probabilities, not single numbers. As with any data-limited assessment,
 they should support management decisions, not be their only basis.</p>
 </div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="data-format">Data format<a class="anchor" aria-label="anchor" href="#data-format"></a>
+</h2>
+<p>Upload one csv file in long format: one row per record, with five
+columns.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Column</th>
+<th>Content</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>year</td>
+<td>the year of the record</td>
+</tr>
+<tr class="even">
+<td>type</td>
+<td>
+<code>Catch</code> or <code>Index</code>
+</td>
+</tr>
+<tr class="odd">
+<td>series</td>
+<td>a name for each catch series or index (catch series are summed)</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>catch, or the index value</td>
+</tr>
+<tr class="odd">
+<td>se</td>
+<td>log-scale standard error of an index value; may be left blank</td>
+</tr>
+</tbody>
+</table>
+<p>Leave out years with no observation rather than entering zero. Catch
+must be given for every year of the catch series. The blank template and
+the Atlantic bigeye tuna example can be downloaded in step 1, or copied
+with <code><a href="../reference/jabba3app_templates.html">jabba3app_templates()</a></code>. The life-history template
+(parameter, value) can be uploaded in Model setup › Priors.</p>
+</div>
+<div class="section level2">
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<p>Kristensen, K., Nielsen, A., Berg, C. W., Skaug, H. and Bell, B. M.
+(2016). TMB: automatic differentiation and Laplace approximation.
+<em>Journal of Statistical Software</em> 70(5), 1–21.</p>
+<p>Pella, J. J. and Tomlinson, P. K. (1969). A generalized stock
+production model. <em>Inter-American Tropical Tuna Commission
+Bulletin</em> 13, 419–496.</p>
+<p>Schaefer, M. B. (1954). Some aspects of the dynamics of populations
+important to the management of the commercial marine fisheries.
+<em>Inter-American Tropical Tuna Commission Bulletin</em> 1, 27–56.</p>
+<p>Thorson, J. T., Cope, J. M., Branch, T. A. and Jensen, O. P. (2012).
+Spawning biomass reference points for exploited marine fishes,
+incorporating taxonomic and body size information. <em>Canadian Journal
+of Fisheries and Aquatic Sciences</em> 69, 1556–1568.</p>
+<p>Then, A. Y., Hoenig, J. M., Hall, N. G. and Hewitt, D. A. (2015).
+Evaluating the predictive performance of empirical estimators of natural
+mortality rate using information on over 200 fish species. <em>ICES
+Journal of Marine Science</em> 72, 82–92.</p>
+<p>Winker, H. (2026). JABBA3 user guide. <a href="https://henning-winker.github.io/JABBA3/" class="external-link uri">https://henning-winker.github.io/JABBA3/</a></p>
+<p>Winker, H., Carvalho, F. and Kapur, M. (2018). JABBA: Just Another
+Bayesian Biomass Assessment. <em>Fisheries Research</em> 204,
+275–288.</p>
+<p>Winker, H., Carvalho, F., Thorson, J. T., Kell, L. T., Parker, D.,
+Kapur, M., Sharma, R., Booth, A. J. and Kerwath, S. E. (2020).
+JABBA-Select: incorporating life history and fisheries’ selectivity into
+surplus production models. <em>Fisheries Research</em> 222, 105355.</p>
+</div>
 <div class="section level2">
 <h2 id="screenshots">Screenshots<a class="anchor" aria-label="anchor" href="#screenshots"></a>
 </h2>
@@ -646,8 +852,8 @@ they should support management decisions, not be their only basis.</p>
 1), all other settings at their defaults (Bmsy/K 0.4, standard
 JABBA).</p>
 <div class="float">
-<img src="figures/app-01-start-here.png" alt="Start here: JABBA3 in brief, links, and the assessment workflow; each card opens its step."><div class="figcaption">Start here: JABBA3 in brief, links, and the
-assessment workflow; each card opens its step.</div>
+<img src="figures/app-01-start-here.png" alt="Start here: the banner, what JABBA3 does, links and the workflow diagram."><div class="figcaption">Start here: the banner, what JABBA3 does, links
+and the workflow diagram.</div>
 </div>
 <div class="float">
 <img src="figures/app-02-data.png" alt="1 Data: the data previewed in the Catch and Index tabs."><div class="figcaption">1 Data: the data previewed in the Catch and

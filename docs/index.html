@@ -56,6 +56,7 @@
     <a class="dropdown-item" href="articles/jabba3app-02-user-guide.html">User guide: the app's bigeye run in a script</a>
     <div class="dropdown-divider"></div>
     <a class="external-link dropdown-item" href="https://henning-winker.github.io/JABBA3/">JABBA3 user guide</a>
+    <a class="external-link dropdown-item" href="https://doi.org/10.1016/j.fishres.2018.03.010">JABBA paper (Winker et al. 2018)</a>
   </div>
 </li>
 <li class="nav-item">
@@ -89,7 +90,7 @@
 <p>A step-by-step Shiny app for stock assessment with <strong>JABBA3</strong>, the Bayesian state-space surplus production model (<a href="https://github.com/Henning-Winker/JABBA3" class="external-link uri">https://github.com/Henning-Winker/JABBA3</a>). Load catch and abundance indices, derive the priors and the production lag from life history, explore index agreement, fit and check the model, compare runs and ensembles, and project the stock with Kobe II matrices and harvest control rules. The app calls the JABBA3 functions, so every step can be repeated in a script.</p>
 <p>Website: <a href="https://henning-winker.github.io/JABBA3App/" class="uri">https://henning-winker.github.io/JABBA3App/</a></p>
 <div class="float">
-<img src="reference/figures/app-start.png" alt="The Start here page: JABBA3 in brief and the assessment workflow."><div class="figcaption">The Start here page: JABBA3 in brief and the assessment workflow.</div>
+<img src="reference/figures/jabba3-workflow.svg" alt="The JABBA3 workflow: inputs, the three model components of jabba3() and outputs."><div class="figcaption">The JABBA3 workflow: inputs, the three model components of jabba3() and outputs.</div>
 </div>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
@@ -104,7 +105,7 @@
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">JABBA3App</span><span class="fu">::</span><span class="fu"><a href="reference/run_app.html">run_app</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>The app opens on <strong>Start here</strong>: what JABBA3 is, links, and a clickable diagram of the assessment workflow. The steps in the left panel are:</p>
+<p>The app opens on <strong>Start here</strong>: what JABBA3 does, links, the workflow diagram and the steps of the app. The steps in the left panel are:</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -196,6 +197,8 @@
 <ul class="list-unstyled">
 <li><a href="https://github.com/Henning-Winker/JABBA3App/" class="external-link">Browse source code</a></li>
 <li><a href="https://github.com/Henning-Winker/JABBA3App/issues" class="external-link">Report a bug</a></li>
+<li><a href="https://henning-winker.github.io/JABBA3/" class="external-link">JABBA3 user guide</a></li>
+<li><a href="https://github.com/Henning-Winker/JABBA3" class="external-link">JABBA3 on GitHub</a></li>
 </ul>
 </div>
 

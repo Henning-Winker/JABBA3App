@@ -10,7 +10,7 @@ repeated in a script.
 
 Website: <https://henning-winker.github.io/JABBA3App/>
 
-![The Start here page: JABBA3 in brief and the assessment workflow.](man/figures/app-start.png)
+![The JABBA3 workflow: inputs, the three model components of jabba3() and outputs.](man/figures/jabba3-workflow.svg)
 
 ## Install
 
@@ -28,7 +28,7 @@ command-line tools on macOS.
 JABBA3App::run_app()
 ```
 
-The app opens on **Start here**: what JABBA3 is, links, and a clickable diagram of the assessment workflow. The steps in the left panel are:
+The app opens on **Start here**: what JABBA3 does, links, the workflow diagram and the steps of the app. The steps in the left panel are:
 
 | Step | What happens |
 |---|---|

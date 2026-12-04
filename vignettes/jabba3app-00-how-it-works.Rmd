@@ -9,9 +9,16 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-This article is the app's own guide (its **Start here** step), step by step. To install the app and start it see `vignette("jabba3app-01-install")`; to repeat an app run in a script see `vignette("jabba3app-02-user-guide")`.
+This article is the app's own guide (its **Start here** step). To install the app and start it see `vignette("jabba3app-01-install")`; to repeat an app run in a script see `vignette("jabba3app-02-user-guide")`. The model itself, its options and diagnostics are described in the [JABBA3 user guide](https://henning-winker.github.io/JABBA3/).
 
-```{r, child = "../inst/app/guide/app-guide.md"}
+![The JABBA3 workflow: inputs, the three model components of `jabba3()` and outputs. Age-structured priors from fishery selectivity, seasonal and spatial models are available in JABBA3 scripts; the app does not take them yet.](figures/jabba3-workflow.svg){width=100%}
+
+```{r guide, echo = FALSE, results = "asis"}
+# The app's guide; from the source tree when building the site, else from the installed package
+f <- "../inst/app/guide/app-guide.md"
+if (!file.exists(f)) f <- system.file("app", "guide", "app-guide.md", package = "JABBA3App")
+x <- readLines(f, warn = FALSE, encoding = "UTF-8")
+cat(x[!grepl("^<!--", x)], sep = "\n")
 ```
 
 ## Screenshots
@@ -19,7 +26,7 @@ This article is the app's own guide (its **Start here** step), step by step. To 
 The app with the bigeye example (*Use example data* in step 1), all other
 settings at their defaults (Bmsy/K 0.4, standard JABBA).
 
-![Start here: JABBA3 in brief, links, and the assessment workflow; each card opens its step.](figures/app-01-start-here.png)
+![Start here: the banner, what JABBA3 does, links and the workflow diagram.](figures/app-01-start-here.png)
 
 ![1 Data: the data previewed in the Catch and Index tabs.](figures/app-02-data.png)
 

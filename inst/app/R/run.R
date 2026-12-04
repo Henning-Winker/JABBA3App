@@ -87,19 +87,13 @@ run_server <- function(input, output, session, rv, r) {
       prev <- if (length(runs)) runs[[length(runs)]]$snap else NULL
     }
 
-    wf <- input$mo_wf %||% "none"
-    amat <- if (r$lhd_ok()) rv$lhd$amat else NULL
-    if (wf != "none" && is.null(amat)) {
-      showNotification("The Tier 1 and Tier 2 workflows need the age at maturity: calculate the life-history values in Model setup > Priors.", type = "warning"); return()
-    }
     nd <- num_or_na(input$mo_ndraws %||% 1000); if (!is.finite(nd)) nd <- 1000
 
     fit <- NULL
     withProgress(message = "Fitting the model.", value = 0.5, {
       fit <- tryCatch({
         d <- r$jbdata(); pr <- r$priors(); mo <- r$model()
-        if (wf == "none") jabba3(d, pr, mo, ndraws = nd, run = name)
-        else jabba3(d, pr, mo, ndraws = nd, run = name, workflow = wf, amat = amat)
+        jabba3(d, pr, mo, ndraws = nd, run = name)
       }, error = function(e) e)
     })
     if (inherits(fit, "error")) {

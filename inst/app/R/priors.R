@@ -106,8 +106,14 @@ priors_tab_ui <- function() {
                 conditionalPanel("input.pr_b_src != 'default'", numericInput("pr_b_med", NULL, 0.9, min = 0.01, step = 0.05, width = "90px"))),
             conditionalPanel("input.pr_b_src != 'default'", cvin("pr_b_cv", 0.25)),
             textOutput("pr_b_txt")),
-        row("Catchability, q", "One q per index (or per catchability group), estimated with a flat prior on log q, as JABBA.",
-            span(class = "fixedval", "flat on log q"), "", "no prior")
+        row("Catchability, q",
+            "One q per index (or catchability group, set in Settings › Advanced options). Default: flat on log q, as JABBA. A lognormal prior needs a median in index units per unit of biomass (in catch units), so it depends on the units of each index: the suggested median assumes the index sits at half of K on average, mean(index) / (0.5 × K prior median). A median of 1 would only make sense for an index measured in the same units as biomass.",
+            div(style = "display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap;",
+                selectInput("pr_q_src", NULL, c("Flat on log q (default)" = "flat", "Lognormal prior" = "prior"), width = "190px"),
+                conditionalPanel("input.pr_q_src == 'prior'", uiOutput("pr_q_meds"),
+                                 actionButton("pr_q_reset", "Reset to suggested", class = "btn-sm"))),
+            conditionalPanel("input.pr_q_src == 'prior'", cvin("pr_q_cv", 1, 0.1)),
+            textOutput("pr_q_txt"))
       )))),
 
     # ---- 5 status priors ----
@@ -212,6 +218,30 @@ priors_server <- function(input, output, session, rv, r) {
   }, ignoreInit = TRUE)
   output$pr_b_txt <- renderText(switch(input$pr_b_src %||% "default", default = "CV 0.25 (JABBA default)",
                                        bk = "entered as B1/K", bbmsy = "entered as B1/Bmsy"))
+
+  # ---- q prior ----
+  # Suggested median per catchability group: the index at half of K on average (K prior median without a q prior)
+  q_suggest <- function() {
+    gs <- r$q_groups(); if (is.null(gs)) return(NULL)
+    pa <- r$prior_args(); pa$q <- NULL
+    pr <- tryCatch(do.call(jb3_priors, c(list(data = r$jbdata()), pa)), error = function(e) NULL)
+    km <- if (is.null(pr)) NA else pr$K[["median"]]
+    setNames(vapply(gs, function(g) signif(g$mean / (0.5 * km), 3), numeric(1)), vapply(gs, function(g) as.character(g$id), ""))
+  }
+  output$pr_q_meds <- renderUI({
+    req(identical(input$pr_q_src, "prior"))
+    gs <- r$q_groups(); if (is.null(gs)) return(span(class = "src", "load data first"))
+    sug <- isolate(q_suggest())
+    div(lapply(gs, function(g) {
+      id <- paste0("pr_q_med_", g$id); cur <- isolate(num_or_na(input[[id]]))
+      div(style = "display:flex; gap:6px; align-items:center;", span(style = "min-width:110px;", g$label),
+          numericInput(id, NULL, if (is.finite(cur)) cur else sug[[as.character(g$id)]], min = 0, width = "130px"))
+    }))
+  })
+  observeEvent(input$pr_q_reset, {
+    sug <- q_suggest(); for (k in names(sug)) updateNumericInput(session, paste0("pr_q_med_", k), value = sug[[k]])
+  })
+  output$pr_q_txt <- renderText(if (identical(input$pr_q_src, "prior")) "median per index, in index units per unit of biomass" else "no prior")
 
   # ---- status priors ----
   observeEvent(input$st_add, {

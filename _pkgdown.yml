@@ -4,6 +4,13 @@ template:
   bootstrap: 5
   bootswatch: flatly
 
+home:
+  links:
+  - text: JABBA3 user guide
+    href: https://henning-winker.github.io/JABBA3/
+  - text: JABBA3 on GitHub
+    href: https://github.com/Henning-Winker/JABBA3
+
 navbar:
   structure:
     left: [intro, guide, articles, reference, news]
@@ -24,6 +31,8 @@ navbar:
       - text: -------
       - text: JABBA3 user guide
         href: https://henning-winker.github.io/JABBA3/
+      - text: JABBA paper (Winker et al. 2018)
+        href: https://doi.org/10.1016/j.fishres.2018.03.010
 
 articles:
 - title: Guides
