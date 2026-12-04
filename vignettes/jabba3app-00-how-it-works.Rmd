@@ -1,0 +1,40 @@
+---
+title: "How the JABBA3 app works"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{How the JABBA3 app works}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+This article is the app's own guide (its **Start here** step), step by step. To install the app and start it see `vignette("jabba3app-01-install")`; to repeat an app run in a script see `vignette("jabba3app-02-user-guide")`.
+
+```{r, child = "../inst/app/guide/app-guide.md"}
+```
+
+## Screenshots
+
+The app with the bigeye example (*Use example data* in Setup), all other
+settings at their defaults (Schaefer, standard JABBA).
+
+![Start here: the guide, with the steps in the left panel and the checklist above Run model.](figures/app-01-start-here.png)
+
+![1 Setup › Data: the data previewed in the Catch and Index tabs.](figures/app-02-setup-data.png)
+
+![1 Setup › Life history: the bigeye values and the values derived by Calculate, with the Hmsy proxy.](figures/app-03-setup-lh.png)
+
+![2 Explore data: catch and indices.](figures/app-04-explore.png)
+
+![3 Priors: each prior with its source; values from life history are fixed unless the source is switched to Enter manually.](figures/app-05-priors.png)
+
+![4 Model settings: standard JABBA with the Schaefer shape.](figures/app-06-model.png)
+
+![5 Model results › Summary: status in the final year and the JABBA3 summary plot.](figures/app-07-results.png)
+
+![6 Check the fit › Residuals.](figures/app-09-residuals.png)
+
+![8 Stock status: the advice trajectories with Bthr and Blim, and the Kobe plot.](figures/app-10-status.png)
+
+![9 Forecast › Projections: five F/Fmsy scenarios over ten years, with the projection table.](figures/app-11-forecast.png)

@@ -1,12 +1,39 @@
 Package: JABBA3App
-Title: Shiny App for the JABBA3 Surplus Production Model
+Type: Package
+Title: Shiny App for the JABBA3 Bayesian Surplus Production Model
 Version: 0.1.0
-Type: Shiny
+Authors@R: c(
+    person("Henning", "Winker", email = "henning.winker@gmail.com",
+           role = c("aut", "cre")))
+Description: A step-by-step Shiny app for stock assessment with the JABBA3
+    Bayesian state-space surplus production model: load catch and abundance
+    indices, derive priors and the production lag from life history, explore
+    index agreement, fit and check the model, compare runs and ensembles, and
+    project the stock with Kobe II matrices and harvest control rules. The app
+    calls the JABBA3 functions, so every step can be repeated in a script.
+License: GPL (>= 3)
+Encoding: UTF-8
+Depends:
+    R (>= 4.1)
 Imports:
     JABBA3,
+    ggplot2,
+    grDevices,
+    graphics,
+    stats,
+    tools,
+    utils
+Suggests:
     shiny,
     shinydashboard,
-    ggplot2,
-    patchwork
+    commonmark,
+    patchwork,
+    knitr,
+    rmarkdown
 Remotes:
     Henning-Winker/JABBA3
+URL: https://henning-winker.github.io/JABBA3App/, https://github.com/Henning-Winker/JABBA3App
+BugReports: https://github.com/Henning-Winker/JABBA3App/issues
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
+VignetteBuilder: knitr

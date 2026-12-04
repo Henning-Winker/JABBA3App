@@ -1,0 +1,225 @@
+---
+title: "User guide: the app's bigeye run in a script"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{User guide: the app's bigeye run in a script}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5,
+                      out.width = "100%", dpi = 96, message = FALSE, warning = FALSE)
+```
+
+Each step of the app calls a JABBA3 function. This guide runs the app's
+example (Atlantic bigeye tuna, *Use example data* in Setup) with all other
+settings at the app's defaults, and repeats it step by step in a script with
+the same calls. The results are those the app shows for Run 1.
+
+```{r load}
+library(JABBA3)
+library(JABBA3App)
+```
+
+## 1. Setup
+
+### Data
+
+The app's example data are the bigeye catch and two longline CPUE indices
+with their log-scale standard errors, from the `iccat` dataset in JABBA3.
+
+```{r data}
+data(iccat)
+bet <- iccat$bet
+d <- jb3_data(bet$catch, bet$cpue, bet$se, stock = "Atlantic bigeye tuna")
+```
+
+Data in the app's csv format (one row per record: `year`, `type`, `series`,
+`value`, `se`) become the catch, index and standard-error tables of
+`jb3_data()` by reshaping to one column per series:
+
+```{r longformat}
+f <- jabba3app_templates(tempdir(), "data", overwrite = TRUE)
+long <- read.csv(file.path(tempdir(), "JABBA3_example_data_bigeye.csv"))
+wide <- function(x, col = "value") {
+  w <- reshape(x[, c("year", "series", col)], idvar = "year", timevar = "series",
+               direction = "wide")
+  names(w) <- sub(paste0("^", col, "\\."), "", names(w))
+  w[order(w$year), ]
+}
+catch <- wide(long[long$type == "Catch", ])
+catch <- data.frame(year = catch$year, catch = rowSums(catch[-1], na.rm = TRUE))
+idx <- long[long$type == "Index", ]
+d.csv <- jb3_data(catch, wide(idx), wide(idx, "se"), stock = "Atlantic bigeye tuna")
+all.equal(d.csv$catch, d$catch, check.attributes = FALSE)
+```
+
+### Life history
+
+*Use example data* fills in approximate bigeye biology from the JABBA3 user
+guide (illustrative only). No fishery selectivity is entered, so the r prior
+comes from Leslie r / 2 (the app shows a warning that this is a rough
+conversion).
+
+```{r lh}
+lh <- c(linf = 217.3, k = 0.18, t0 = -0.709, M = 0.35, L50 = 94.8, L95 = 105.8,
+        a = 2.396e-5, b = 2.9774, s = 0.8, amax = 15)
+les <- jb3_leslie(lh)
+amat <- lh[["t0"]] - log(1 - lh[["L50"]] / lh[["linf"]]) / lh[["k"]]   # age at 50% maturity
+lag <- max(0, round(amat))                                             # production lag
+rho <- jb3_rho_gt(les[["gt"]])                                         # persistence from generation time
+c(Leslie.r = les[["r"]], GT = les[["gt"]], amat = amat, lag = lag, rho = rho)
+```
+
+With SL50 and SL95 entered, the app uses the age-structured calculation
+instead, which also gives Bmsy/K:
+
+```{r asem, eval = FALSE}
+asem <- jb3_asem_prior(lh, c(SL50 = 90, SL95 = 110), state = "EB",
+                       M.cv = 0.3, h.sd = 0.064, nsim = 200)
+median(asem$draws$Hmsy); asem$BmsyK; asem$r
+```
+
+## 2. Explore data
+
+```{r explore}
+jbplot_data(d)
+jbplot_indices(d)
+```
+
+The common trend and joint index of the *Index agreement* and *Joint index*
+tabs:
+
+```{r trend}
+tr <- jb3_trend(bet$cpue, bet$se, type = "relative", state = "rw", variance.weighting = "model",
+                run = "common trend")
+jbplot_trend(tr)
+jb3_qtable(tr, digits = 3)
+```
+
+## 3. Priors
+
+The defaults: r from life history, r = Hmsy × m with the proxy Hmsy = Leslie r / 2
+and m = 2 for the Schaefer shape (Bmsy/K = 0.5), K from r (`"half+r"`, scaled by the largest catch), B1/K = 0.9,
+and process error from the r prior with σR = 0.5.
+
+```{r priors}
+BmsyK <- 0.5
+Hmsy <- les[["r"]] / 2                                                  # Hmsy proxy
+r.prior <- c(jb3_fmsy2r(Hmsy, BmsyK = BmsyK, shape = "schaefer"), 0.5)
+pr <- jb3_priors(d, r = r.prior, K = "half+r", sigR = 0.5)
+r.prior
+jb3_kr(r = r.prior[1])   # K as a multiple of the largest catch
+```
+
+A status prior (*Add prior*), for example B/Bmsy = 1 in 2010 with a CV of 0.2:
+
+```{r status, eval = FALSE}
+pr.st <- jb3_priors(d, r = r.prior, K = "half+r", sigR = 0.5,
+                    status = jb3_bprior(1, cv = 0.2, year = 2010, type = "bbmsy"))
+```
+
+## 4. Model settings
+
+Standard JABBA (the app's default): Schaefer shape, no lag, independent
+process error, catch error on (SD 0.1), additive index error.
+
+```{r model}
+mo <- jb3_model(shape = "schaefer", BmsyK = BmsyK, lag = 0, rho = 0,
+                catch.error = TRUE, sdc = 0.1, obs.error = "additive")
+```
+
+## Run model
+
+```{r fit}
+fit <- jabba3(d, pr, mo, ndraws = 1000, run = "Run 1")
+fit$convergence$tier
+```
+
+## 5. Model results
+
+The summary plot of the *Summary* tab, then the *Fit and production* and
+*Tables* tabs:
+
+```{r summary, fig.height = 8, fig.width = 8}
+jabbaplot3(fit)
+```
+
+```{r results}
+jbplot_fits(fit, years = "all")
+jbplot_spphase(fit)
+jb3_partable(fit)
+```
+
+## 6. Check the fit
+
+```{r checks}
+jb3_convergence(fit)
+jbplot_runs(fit)
+jb3_diags(fit)
+jbplot_priorpost(fit)
+```
+
+Retrospective analysis and hindcast cross-validation. The app runs one set
+of peels and derives the hindcast from them; `jb3_hindcast()` refits with only
+the index removed and gives nearly the same MASE:
+
+```{r retro}
+rt <- jb3_retro(fit, n = 5)
+jbplot_retro(rt)
+rt$rho
+hc <- jb3_hindcast(fit, n = 5)
+jbplot_hcxval(hc, nyears = hc$n)
+hc$mase
+```
+
+## 7. Compare runs
+
+Run 2 with the *Recommended* starting point (the lag at the age at maturity and
+persistent process error), the other settings unchanged:
+
+```{r compare}
+mo2 <- jb3_model(shape = "schaefer", BmsyK = BmsyK, lag = lag, rho = rho,
+                 catch.error = TRUE, sdc = 0.1, obs.error = "additive")
+fit2 <- jabba3(d, pr, mo2, ndraws = 1000, run = "Run 2")
+fits <- list(`Run 1` = fit, `Run 2` = fit2)
+jbplot_trj(fits, type = c("B/Bmsy", "F/Fmsy"))
+```
+
+An ensemble with equal weights:
+
+```{r ensemble}
+w <- jb3_weights(fits, weight = "equal")
+ens <- jb3_ensemble(fits, weights = w$weight)
+jbplot_ensemble(ens)
+```
+
+## 8. Stock status
+
+The advice trajectories with the threshold and limit, and the Kobe plot in the
+final year:
+
+```{r stockstatus, fig.height = 7}
+jbplot_advice(fit, bthr = 0.5, blim = 0.3)
+```
+
+```{r kobe}
+jbplot_kobe(fit)
+```
+
+## 9. Forecast
+
+Projections at 0 to 1.25 × Fmsy for ten years, the Kobe II matrix (ICCAT
+style), and catch advice from a harvest control rule with the target at Fmsy,
+the trigger at 0.5 Bmsy and the limit at 0.3 Bmsy:
+
+```{r forecast}
+pj <- jb3_project(fit, fmsy = c(0, 0.5, 0.75, 1, 1.25), nyears = 10, imp.years = 1)
+jbplot_projection(pj, bthr = 0.5, blim = 0.3)
+jb3_kobematrix(pj, what = "all", percent = TRUE)
+adv <- jb3_advice(fit, imp.years = 1, imp = "Fsq", ftgt = 1, btrigger = 0.5, blim = 0.3)
+jbplot_advicecatch(adv)
+```
