@@ -15,9 +15,19 @@ JABBA3App installs JABBA3 from GitHub as a dependency. The app itself needs
 `shiny`, `shinydashboard` and `commonmark`, the same packages as the FLOSS and
 casimir apps.
 
+From r-universe, which builds binaries of JABBA3App and JABBA3 (no compiler
+needed):
+
+```{r, eval = FALSE}
+install.packages(c("JABBA3App", "shiny", "shinydashboard", "commonmark", "patchwork"),
+                 repos = c("https://henning-winker.r-universe.dev", "https://cloud.r-project.org"))
+```
+
+Or from GitHub (`sschirico/JABBA3App`):
+
 ```{r, eval = FALSE}
 install.packages(c("remotes", "shiny", "shinydashboard", "commonmark", "patchwork"))
-remotes::install_github("Henning-Winker/JABBA3App")   # also installs JABBA3
+remotes::install_github("sschirico/JABBA3App")   # also installs JABBA3
 ```
 
 JABBA3 fits its models with RTMB, which compiles C++ code when it is installed
@@ -50,11 +60,12 @@ jabba3app_templates("my_assessment")
 
 ## Update
 
-When a new version of JABBA3 or of the app is released, reinstall and restart R:
+When a new version of JABBA3 or of the app is released, reinstall (from
+r-universe as above, or from GitHub) and restart R:
 
 ```{r, eval = FALSE}
 remotes::install_github("Henning-Winker/JABBA3")
-remotes::install_github("Henning-Winker/JABBA3App")
+remotes::install_github("sschirico/JABBA3App")
 ```
 
 ## Troubleshooting

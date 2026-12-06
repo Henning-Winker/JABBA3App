@@ -41,7 +41,7 @@
         <input type="search" class="form-control me-sm-2" aria-label="Toggle navigation" name="search-input" data-search-index="../search.json" id="search-input" placeholder="Search for" autocomplete="off"></form>
 
       <ul class="navbar-nav"><li class="nav-item">
-  <a class="external-link nav-link" href="https://github.com/Henning-Winker/JABBA3App/" aria-label="github">
+  <a class="external-link nav-link" href="https://github.com/sschirico/JABBA3App/" aria-label="github">
     <span class="fab fa fab fa-github fa-lg"></span>
      
   </a>
@@ -54,12 +54,14 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/Henning-Winker/JABBA3App/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/sschirico/JABBA3App/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="jabba3app-020">JABBA3App 0.2.0<a class="anchor" aria-label="anchor" href="#jabba3app-020"></a></h2>
-<ul><li>New step 3 <strong>Model setup</strong>, merging Priors and Model settings, in three tabs:
+<ul><li><p>Authors: Sophia Chirico (maintainer) and Henning Winker, FAO. The package is installed from, and documented at, github.com/sschirico/JABBA3App.</p></li>
+<li>
+<p>New step 3 <strong>Model setup</strong>, merging Priors and Model settings, in three tabs:</p>
 <ul><li>
 <strong>Priors</strong> starts from life history and follows the chain shape (Bmsy/K) → r → Hmsy = r/m → process error, then K, starting biomass and status priors. Every prior has a median and an editable CV.</li>
 <li>Bmsy/K: 0.4 (default), Schaefer (0.5), Fox (0.37) or entered; fixed by default, or with a CV as a lognormal prior on m (shape estimated).</li>
@@ -68,13 +70,13 @@
 <li>
 <strong>Summary</strong>: every prior and setting of the next run as cards, with CVs.</li>
 </ul></li>
-<li>Fishery selectivity removed for now; r comes from Leslie r.</li>
-<li>Default shape back to Bmsy/K = 0.4 (JABBA3 default).</li>
-<li>Step 1 is now <strong>Data</strong> only; steps renumbered (Model results 4 to Forecast 8).</li>
-<li>Start here in the FLiccApp style: marine banner (<code>marine_hero()</code>, <code>www/marine.css</code>), What JABBA3 does and link cards, the JABBA3 workflow diagram (<code>www/jabba3-workflow.svg</code>) and the steps of the app; guide tabs Method and assumptions, Workflow (by stage) and References.</li>
-<li>Settings: random walk on F (from the first index year, or all years as in SPiCT) with a prior on its SD; Workflow (Tier 1/2) removed.</li>
-<li>Priors: optional lognormal q prior, one median per index (suggested from the data) and a CV.</li>
-<li>Compare runs: the ensemble updates as runs are selected (no Combine button), shown by run or as the joint ensemble.</li>
+<li><p>Fishery selectivity removed for now; r comes from Leslie r.</p></li>
+<li><p>Default shape back to Bmsy/K = 0.4 (JABBA3 default).</p></li>
+<li><p>Step 1 is now <strong>Data</strong> only; steps renumbered (Model results 4 to Forecast 8).</p></li>
+<li><p>Start here in the FLiccApp style: marine banner (<code>marine_hero()</code>, <code>www/marine.css</code>), What JABBA3 does and link cards, the JABBA3 workflow diagram (<code>www/jabba3-workflow.svg</code>) and the steps of the app; guide tabs Method and assumptions, Workflow (by stage) and References.</p></li>
+<li><p>Settings: random walk on F (from the first index year, or all years as in SPiCT) with a prior on its SD; Workflow (Tier 1/2) removed.</p></li>
+<li><p>Priors: optional lognormal q prior, one median per index (suggested from the data) and a CV.</p></li>
+<li><p>Compare runs: the ensemble updates as runs are selected (no Combine button), shown by run or as the joint ensemble.</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="jabba3app-010">JABBA3App 0.1.0<a class="anchor" aria-label="anchor" href="#jabba3app-010"></a></h2>
@@ -98,7 +100,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p></p><p>Developed by Henning Winker.</p>
+  <p></p><p>Developed by Sophia Chirico, Henning Winker.</p>
 </div>
 
 <div class="pkgdown-footer-right">

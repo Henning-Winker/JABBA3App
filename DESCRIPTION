@@ -3,8 +3,12 @@ Type: Package
 Title: Shiny App for the JABBA3 Bayesian Surplus Production Model
 Version: 0.2.0
 Authors@R: c(
+    person("Sophia", "Chirico", email = "sophia.chirico22@gmail.com",
+           role = c("aut", "cre"),
+           comment = c(affiliation = "Food and Agriculture Organization of the United Nations (FAO)")),
     person("Henning", "Winker", email = "henning.winker@gmail.com",
-           role = c("aut", "cre")))
+           role = "aut",
+           comment = c(affiliation = "Food and Agriculture Organization of the United Nations (FAO)")))
 Description: A step-by-step Shiny app for stock assessment with the JABBA3
     Bayesian state-space surplus production model: load catch and abundance
     indices, derive priors and the production lag from life history, explore
@@ -32,8 +36,8 @@ Suggests:
     rmarkdown
 Remotes:
     Henning-Winker/JABBA3
-URL: https://henning-winker.github.io/JABBA3App/, https://github.com/Henning-Winker/JABBA3App
-BugReports: https://github.com/Henning-Winker/JABBA3App/issues
+URL: https://sschirico.github.io/JABBA3App/, https://github.com/sschirico/JABBA3App
+BugReports: https://github.com/sschirico/JABBA3App/issues
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.1
 VignetteBuilder: knitr

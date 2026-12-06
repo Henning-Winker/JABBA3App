@@ -1,5 +1,8 @@
 # JABBA3App 0.2.0
 
+* Authors: Sophia Chirico (maintainer) and Henning Winker, FAO. The package is
+  installed from, and documented at, github.com/sschirico/JABBA3App.
+
 * New step 3 **Model setup**, merging Priors and Model settings, in three tabs:
   * **Priors** starts from life history and follows the chain shape (Bmsy/K)
     → r → Hmsy = r/m → process error, then K, starting biomass and status

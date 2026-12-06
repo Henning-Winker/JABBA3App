@@ -8,18 +8,26 @@ runs and ensembles, and project the stock with Kobe II matrices and harvest
 control rules. The app calls the JABBA3 functions, so every step can be
 repeated in a script.
 
-Website: <https://henning-winker.github.io/JABBA3App/>
+Website: <https://sschirico.github.io/JABBA3App/>
+
+Authors: Sophia Chirico and Henning Winker, Food and Agriculture Organization of the United Nations (FAO).
 
 ![The JABBA3 workflow: inputs, the three model components of jabba3() and outputs.](man/figures/jabba3-workflow.svg)
 
 ## Install
 
 ```r
-install.packages(c("remotes", "shiny", "shinydashboard", "commonmark", "patchwork"))
-remotes::install_github("Henning-Winker/JABBA3App")   # also installs JABBA3
+install.packages(c("JABBA3App", "shiny", "shinydashboard", "commonmark", "patchwork"),
+                 repos = c("https://henning-winker.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
-JABBA3 needs RTMB, which compiles C++ code: Rtools on Windows, the Xcode
+r-universe builds binaries of JABBA3App (from `sschirico/JABBA3App`) and of JABBA3, so no compiler is needed. From GitHub instead:
+
+```r
+remotes::install_github("sschirico/JABBA3App")   # also installs JABBA3
+```
+
+Installing from GitHub compiles JABBA3's RTMB code: Rtools on Windows, the Xcode
 command-line tools on macOS.
 
 ## Start
@@ -47,9 +55,9 @@ templates, with Atlantic bigeye tuna example files.
 
 ## Guides
 
-- [How the app works](https://henning-winker.github.io/JABBA3App/articles/jabba3app-00-how-it-works.html): the app's guide, step by step.
-- [Install and start the app](https://henning-winker.github.io/JABBA3App/articles/jabba3app-01-install.html), with troubleshooting.
-- [User guide](https://henning-winker.github.io/JABBA3App/articles/jabba3app-02-user-guide.html): the app's bigeye run repeated in a script.
+- [How the app works](https://sschirico.github.io/JABBA3App/articles/jabba3app-00-how-it-works.html): the app's guide, step by step.
+- [Install and start the app](https://sschirico.github.io/JABBA3App/articles/jabba3app-01-install.html), with troubleshooting.
+- [User guide](https://sschirico.github.io/JABBA3App/articles/jabba3app-02-user-guide.html): the app's bigeye run repeated in a script.
 - [JABBA3 user guide](https://henning-winker.github.io/JABBA3/): the model, its options and diagnostics.
 
 ## Example data
