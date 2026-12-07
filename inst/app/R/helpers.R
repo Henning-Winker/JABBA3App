@@ -87,6 +87,112 @@ read_upload <- function(path) {
   list(ok = TRUE, df = out)
 }
 
+# ---- standard JABBA3 input: separate catch, cpue and se files ------------------
+
+# Read one wide csv (year, then one column per series), as passed to jb3_data(). Returns list(ok, df, msg).
+read_wide <- function(path, what = "file") {
+  df <- tryCatch(utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE, na.strings = c("NA", "", "-", ".")),
+                 error = function(e) NULL)
+  if (is.null(df) || nrow(df) == 0 || ncol(df) < 2)
+    return(list(ok = FALSE, msg = paste0("The ", what, " file could not be read: it needs a year column and at least one data column.")))
+  low <- tolower(trimws(names(df)))
+  yc <- match(TRUE, low %in% c("year", "yr", "years"), nomatch = 1)
+  out <- data.frame(year = suppressWarnings(as.numeric(df[[yc]])))
+  for (nm in names(df)[-yc]) out[[trimws(nm)]] <- suppressWarnings(as.numeric(df[[nm]]))
+  if (anyNA(out$year)) return(list(ok = FALSE, msg = paste0("The ", what, " file has blank or non-numeric years.")))
+  if (anyDuplicated(out$year)) return(list(ok = FALSE, msg = paste0("The ", what, " file has the same year more than once.")))
+  keep <- vapply(out[-1], function(v) any(is.finite(v)), logical(1))
+  out <- out[, c(TRUE, keep), drop = FALSE]
+  if (ncol(out) < 2) return(list(ok = FALSE, msg = paste0("The ", what, " file has no numeric data columns.")))
+  list(ok = TRUE, df = out[order(out$year), , drop = FALSE])
+}
+
+# Which se column belongs to each index: by name (ignoring case and punctuation), else by position when the
+# two files have the same number of columns. Returns a named character vector (index -> se column or "").
+match_se <- function(cpue, se) {
+  inames <- names(cpue)[-1]
+  out <- stats::setNames(rep("", length(inames)), inames)
+  if (is.null(se)) return(out)
+  snames <- names(se)[-1]
+  norm <- function(x) gsub("[^a-z0-9]", "", tolower(x))
+  hit <- match(norm(inames), norm(snames))
+  out[!is.na(hit)] <- snames[hit[!is.na(hit)]]
+  if (all(out == "") && length(snames) == length(inames)) out[] <- snames
+  out
+}
+
+# Catch columns ticked by default: all, except a total column when there are fleet columns too
+default_catch_cols <- function(cc) {
+  tot <- grepl("^(total|sum|all)$", tolower(cc))
+  if (length(cc) > 1 && any(tot) && !all(tot)) cc[!tot] else cc
+}
+
+# Catch, cpue and se data frames -> long table, with the chosen catch columns (summed by jb3_data()) and
+# the se column mapped to each index ("" = none)
+files_to_long <- function(catch, cpue, se = NULL, catch_cols = names(catch)[-1], se_map = match_se(cpue, se)) {
+  catch_cols <- intersect(catch_cols, names(catch)[-1])
+  if (!length(catch_cols)) stop("Select at least one catch column.", call. = FALSE)
+  sea <- data.frame(year = cpue$year)
+  for (nm in names(cpue)[-1]) {
+    sc <- se_map[[nm]] %||% ""
+    sea[[nm]] <- if (!is.null(se) && nzchar(sc) && sc %in% names(se)) se[[sc]][match(cpue$year, se$year)] else NA_real_
+  }
+  wide_to_long(catch[, c("year", catch_cols), drop = FALSE], cpue, sea)
+}
+
+# Check a long table before use: list(ok, msg)
+check_long <- function(out) {
+  if (!any(out$type == "Catch")) return(list(ok = FALSE, msg = "No catch data."))
+  if (!any(out$type == "Index")) return(list(ok = FALSE, msg = "No index data. This version of the app needs at least one abundance index."))
+  if (any(out$value[out$type == "Catch"] < 0) || any(out$value[out$type == "Index"] <= 0))
+    return(list(ok = FALSE, msg = "Catch cannot be negative, and index values must be above zero."))
+  list(ok = TRUE)
+}
+
+# ---- data selection: catch years, indices, removed points ----------------------
+
+# Parse removals typed as "SA.WC: 2024; NAM: 2004, 2017; 1990-1992": a year (or range) without a name applies to
+# every index. Returns data.frame(series, year), series "*" = all indices.
+parse_exclusions <- function(txt, inames) {
+  txt <- trimws(txt %||% "")
+  empty <- data.frame(series = character(0), year = numeric(0), stringsAsFactors = FALSE)
+  if (!nzchar(txt)) return(list(ok = TRUE, df = empty))
+  yrs <- function(s) {
+    v <- unlist(lapply(strsplit(trimws(s), "[, ]+")[[1]], function(p) {
+      if (!nzchar(p)) return(NULL)
+      if (grepl("^[0-9]{4}\\s*-\\s*[0-9]{4}$", p)) { b <- as.numeric(strsplit(p, "-")[[1]]); return(seq(b[1], b[2])) }
+      suppressWarnings(as.numeric(p)) }))
+    v
+  }
+  bad <- character(0); out <- list()
+  for (part in strsplit(txt, ";")[[1]]) {
+    part <- trimws(part); if (!nzchar(part)) next
+    if (grepl(":", part)) {
+      nm <- trimws(sub(":.*$", "", part)); y <- yrs(sub("^[^:]*:", "", part))
+      if (!nm %in% inames) { bad <- c(bad, paste0("unknown index '", nm, "'")); next }
+    } else { nm <- "*"; y <- yrs(part) }
+    if (!length(y) || anyNA(y)) { bad <- c(bad, paste0("cannot read '", part, "'")); next }
+    out[[length(out) + 1]] <- data.frame(series = nm, year = y, stringsAsFactors = FALSE)
+  }
+  df <- if (length(out)) unique(do.call(rbind, out)) else empty
+  list(ok = !length(bad), df = df, msg = if (length(bad)) paste0("Removals: ", paste(bad, collapse = "; "),
+    ". Use e.g. 'SA.WC: 2024; 2004, 2017'.") else NULL)
+}
+
+# Apply the selection to the full long table. Returns list(df = rows used, dropped = rows left out with a reason).
+apply_selection <- function(long, years = NULL, indices = NULL, excl = NULL) {
+  why <- rep(NA_character_, nrow(long))
+  if (length(years) == 2) why[is.na(why) & (long$year < years[1] | long$year > years[2])] <- "outside catch years"
+  isI <- long$type == "Index"
+  if (!is.null(indices)) why[is.na(why) & isI & !(long$series %in% indices)] <- "index not selected"
+  if (!is.null(excl) && nrow(excl)) {
+    hit <- isI & (paste(long$series, long$year) %in% paste(excl$series, excl$year) | long$year %in% excl$year[excl$series == "*"])
+    why[is.na(why) & hit] <- "removed"
+  }
+  dropped <- long[!is.na(why), , drop = FALSE]; dropped$reason <- why[!is.na(why)]
+  list(df = long[is.na(why), , drop = FALSE], dropped = dropped)
+}
+
 # Long table -> one column per series (year first), as JABBA3 expects
 long_pivot <- function(df, col = "value") {
   yrs <- sort(unique(df$year))
@@ -289,7 +395,7 @@ unique_name <- function(name, others) {
 # Which settings differ between two snapshots (shown in "What changed")
 diff_text <- function(prev, now) {
   if (is.null(prev)) return("First run")
-  lab <- c(data = "Data", joint = "Joint index", lh = "Life-history values", r = "r prior", K = "K prior",
+  lab <- c(data = "Data", sel = "Data selection", pestart = "Process error before the first index", joint = "Joint index", lh = "Life-history values", r = "r prior", K = "K prior",
            b1 = "Starting biomass prior", sdb = "Process error prior", status = "Status priors",
            start = "Starting point", shape = "Shape", BmsyK = "Bmsy/K", lag = "Lag", rho = "Persistence",
            cerr = "Catch error", obs = "Observation error", frw = "Fishing mortality process", q = "q prior", ndraws = "Draws", adv = "Advanced options")
@@ -457,7 +563,15 @@ make_reactives <- function(input, rv) {
          se.min = if (identical(input$obs_semin_src, "manual")) num_or_na(input$obs_semin) else NULL,
          frw = input$mo_frw %||% "gaps",
          rw = isTRUE(input$mo_rw), sdb.form = if (isTRUE(input$mo_dyn)) "dyn" else "const",
-         sets.q = parse_groups(input$mo_setsq), sets.var = parse_groups(input$mo_setsvar))
+         sets.q = parse_groups(input$mo_setsq), sets.var = parse_groups(input$mo_setsvar),
+         start = if (identical(input$mo_pestart, "index")) "index" else "all",
+         pe.ramp = if (identical(input$mo_pestart, "ramp")) r$pe_ramp() else NULL)
+  })
+
+  # process-error ramp years c(y1, y2); NULL if not set
+  r$pe_ramp <- reactive({
+    y <- c(num_or_na(input$mo_ramp1), num_or_na(input$mo_ramp2))
+    if (anyNA(y) || y[1] >= y[2]) NULL else y
   })
 
   r$model <- reactive({
@@ -523,7 +637,8 @@ make_reactives <- function(input, rv) {
   # ---- everything that needs a re-run if it changes ----
   r$snap <- reactive({
     pa <- r$prior_args()
-    list(data = rv$file_name, joint = isTRUE(input$use_joint), lh = unname(r$lh()),
+    list(data = rv$file_name, sel = rv$selection[c("years", "indices", "removed")], joint = isTRUE(input$use_joint),
+         pestart = c(input$mo_pestart, if (identical(input$mo_pestart, "ramp")) r$pe_ramp()), lh = unname(r$lh()),
          r = pa$r, K = c(r$K_src(), pa$K, pa$K.cv), b1 = c(input$pr_b_src, pa$bkinit, pa$bbmsyinit), sdb = c(input$pr_sdb_src, r$sdb_prior(), pa$sigR),
          status = rv$status, start = input$mo_start, shape = c(r$bk_choice(), r$m_est(), if (r$m_est()) r$m_cv()), BmsyK = r$BmsyK(),
          lag = r$lag(), rho = r$rho(), cerr = c(input$mo_cerr, input$mo_sdc),
@@ -544,6 +659,7 @@ make_reactives <- function(input, rv) {
       rp <- r$r_prior()
       if (anyNA(rp) || any(rp <= 0)) miss <- c(miss, "set the r prior and its CV")
       if (anyNA(c(r$lag(), r$rho()))) miss <- c(miss, "set the lag and persistence")
+      if (identical(input$mo_pestart, "ramp") && is.null(r$pe_ramp())) miss <- c(miss, "set the process-error ramp years (first < second)")
       if (!is.finite(r$BmsyK()) || r$BmsyK() <= 0 || r$BmsyK() >= 1) miss <- c(miss, "set Bmsy/K between 0 and 1")
       sp <- r$sdb_prior()
       if (anyNA(sp) || any(sp <= 0)) miss <- c(miss, "set the process error prior")
