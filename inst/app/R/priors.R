@@ -18,7 +18,8 @@ priors_tab_ui <- function() {
         column(6, fileInput("lh_file", "Upload life-history template (.csv)", accept = ".csv")),
         column(6, div(style = "margin-top:25px;",
           downloadButton("dl_lh_template", "Download blank template", class = "btn-sm"),
-          downloadButton("dl_lh_example", "Download example file", class = "btn-sm")))),
+          downloadButton("dl_lh_example", "Example (bigeye)", class = "btn-sm"),
+          downloadButton("dl_lh_example_monk", "Example (monk, Lophius vomerinus)", class = "btn-sm")))),
       uiOutput("lh_file_msg"),
       fluidRow(
         column(3, numericInput("lh_linf", "Linf, asymptotic length (cm) *", NA, min = 0)),
@@ -277,4 +278,5 @@ priors_server <- function(input, output, session, rv, r) {
   dl_file <- function(id, f) output[[id]] <- downloadHandler(filename = function() f, content = function(file) file.copy(template_path(f), file))
   dl_file("dl_lh_template", "JABBA3_life_history_template.csv")
   dl_file("dl_lh_example", "JABBA3_life_history_example_bigeye.csv")
+  dl_file("dl_lh_example_monk", "JABBA3_life_history_example_monk.csv")
 }

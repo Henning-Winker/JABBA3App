@@ -1,3 +1,23 @@
+# JABBA3App (development)
+
+* **Data input in the standard JABBA3 layout**: separate catch, index and
+  (optional) standard-error csv files, each `year` + one column per series, as
+  `jb3_data(catch, indices, se)`. Catch columns to sum can be ticked (a total
+  column is left out by default); SE columns are matched to the indices by
+  name, else by position, and can be reassigned. The long one-table format is
+  kept as an option. Bigeye example files in both layouts.
+* **Select data** box in step 1: catch-year range (slider and first/last
+  fields), indices to include, and index values to remove (e.g.
+  `SA.WC: 2024; NAM: 2004, 2017; 1990-1992`). Everything downstream uses the
+  selection; left-out index values are shown as open circles; the selection is
+  recorded with each run.
+* **Process error before the first index** (Model setup › Settings): all years
+  (default), deterministic before the first index year
+  (`jb3_model(start = "index")`, as JABBA `proc.dev.all = FALSE`, used for South
+  Atlantic swordfish in Winker et al. 2018), or a ramp
+  (`jb3_model(pe.ramp = c(y1, y2))`).
+* Life-history example for monk (*Lophius vomerinus*).
+
 # JABBA3App 0.2.0
 
 * New step 3 **Model setup**, merging Priors and Model settings, in three tabs:

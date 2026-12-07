@@ -28,6 +28,22 @@ model_ui <- function() {
                   tagList("How strongly good or bad years carry over into the next (0 = independent, near 1 = strongly persistent). From life history: from generation time (jb3_rho_gt).",
                           " Guidance by generation time: up to 3 years, 0.3 to 0.4; 3 to 6 years, 0.6; 6 to 10 years, 0.75; over 10 years, 0.8 (jb3_rho_table)."),
                   uiOutput("mo_rho_ui"), textOutput("mo_rho_src_txt")),
+              row("Process error before the first index",
+                  tagList(tags$strong("All years"), " (default): process error from the first catch year. ",
+                          tags$strong("Deterministic"), ": no process error before the first index year, so the early biomass follows the ",
+                          "production function and the catch alone, from the starting biomass prior; as JABBA's proc.dev.all = FALSE, used for ",
+                          "South Atlantic swordfish in the JABBA paper (Winker et al. 2018). Use with a long catch series that starts well before the ",
+                          "indices, where early process deviations are not informed by data and can produce spurious early dynamics. ",
+                          tags$strong("Ramp"), ": the process-error SD rises linearly from near zero (up to the first year) to full (from the second year), ",
+                          "as the SS3 recruitment bias ramp."),
+                  div(style = "display:flex; gap:8px; align-items:center; flex-wrap:wrap;",
+                      selectInput("mo_pestart", NULL, c("All years (default)" = "all", "Deterministic before the first index" = "index",
+                                                        "Ramp" = "ramp"), width = "290px"),
+                      conditionalPanel("input.mo_pestart == 'ramp'",
+                        div(style = "display:flex; gap:8px; align-items:center;",
+                            span("from"), numericInput("mo_ramp1", NULL, NA, step = 1, width = "95px"),
+                            span("to"), numericInput("mo_ramp2", NULL, NA, step = 1, width = "95px")))),
+                  textOutput("mo_pestart_txt")),
               row("Fishing mortality",
                   tagList(tags$strong("Catch-conditioned"), " (default, as JABBA): the harvest rate follows from the catch each year. ",
                           tags$strong("Random walk"), ": the log harvest rate follows a random walk with SD sdf, estimated with a lognormal prior, from the first index year or in all years (SPiCT-like); smooth F helps identify the scale K when the data say little about it. Use with catch error on."),
@@ -133,6 +149,19 @@ model_server <- function(input, output, session, rv, r) {
   output$mo_rho_src_txt <- renderText(if (identical(input$mo_start, "std")) "Standard JABBA" else
     if (identical(input$mo_rho_src, "manual")) "Entered manually" else "Life history (generation time)")
 
+  # default ramp years: first catch year to first index year
+  observeEvent(list(input$mo_pestart, rv$long), {
+    req(identical(input$mo_pestart, "ramp"), rv$long)
+    if (is.na(num_or_na(input$mo_ramp1))) updateNumericInput(session, "mo_ramp1", value = min(rv$long$year[rv$long$type == "Catch"]))
+    if (is.na(num_or_na(input$mo_ramp2))) updateNumericInput(session, "mo_ramp2", value = min(rv$long$year[rv$long$type == "Index"]))
+  })
+  output$mo_pestart_txt <- renderText({
+    fi <- if (!is.null(rv$long)) min(rv$long$year[rv$long$type == "Index"]) else NA
+    switch(input$mo_pestart %||% "all", all = "JABBA default",
+           index = if (is.finite(fi)) paste0("jb3_model(start = \"index\"): deterministic before ", fi) else "jb3_model(start = \"index\")",
+           ramp = "jb3_model(pe.ramp = )")
+  })
+
   # ---- Summary tab ----
   cvtxt <- function(ls) paste0("CV ", fmt(ls2cv(ls), 2))
 
@@ -174,6 +203,8 @@ model_server <- function(input, output, session, rv, r) {
     obs <- if (a$obs.error == "spict") "SPiCT form" else if (isFALSE(a$sdi.est)) "additive, input SEs only" else "additive, extra SD estimated"
     div(
       mini_box("Starting point", if (identical(input$mo_start, "std")) "Standard JABBA" else "Recommended"),
+      mini_box("Process error", switch(input$mo_pestart %||% "all", all = "all years", index = "from first index",
+                                       ramp = paste0("ramp ", input$mo_ramp1, "-", input$mo_ramp2)), "before the first index"),
       mini_box("Catch error", if (a$catch.error) paste("SD", fmt(a$sdc, 2)) else "off"),
       mini_box("Observation error", obs, if (is.null(a$se.min)) "minimum SD: JABBA default" else paste("minimum SD", fmt(a$se.min, 2))),
       mini_box("Fishing mortality", c(gaps = "catch-conditioned", index = "random walk from first index year", all = "random walk, all years")[[input$mo_frw %||% "gaps"]],

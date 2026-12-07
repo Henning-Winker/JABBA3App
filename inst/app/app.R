@@ -16,7 +16,7 @@ ui <- dashboardPage(
 
 server <- function(input, output, session) {
   # rv holds the app's shared state (data, life history, saved runs, which run is shown)
-  rv <- reactiveValues(long = NULL, source = "none", file_name = "",
+  rv <- reactiveValues(raw = NULL, long = NULL, files = NULL, selection = NULL, source = "none", file_name = "",
                        lhd = NULL,          # values derived from life history (Calculate button)
                        status = NULL,       # status priors added by the user
                        trend = NULL, joint = NULL,   # common trend and joint index (Explore data)

@@ -1,0 +1,11 @@
+parameter,value,unit,description,status
+linf,110,cm,Asymptotic length (von Bertalanffy; Landa et al. 2022 Namibia illicia),required
+k,0.08,per year,Von Bertalanffy growth rate (Landa et al. 2022),required
+t0,-1.16,years,Age at length zero (Landa et al. 2022),optional
+M,0.2,per year,Natural mortality (assumed; CHECK: Then et al. 2015 gives 0.14 from growth and 0.37 from tmax 17 y),required
+L50,37,cm,Length at 50% maturity (Walmsley et al. 2005 South Africa: 37.6 cm males and 36.9 cm females),required
+L95,45,cm,Length at 95% maturity (assumed; CHECK),optional
+a,1.072e-05,kg / cm^b,Weight-length parameter a (FishLife Bayesian estimate 0.01072 g; CHECK against survey data),required
+b,2.99,none,Weight-length parameter b (FishLife Bayesian estimate),required
+h,0.7,none,Steepness of the Beverton-Holt stock-recruitment relationship (default 0.7),optional
+amax,17,years,Maximum age (oldest recorded fish; Walmsley et al. 2005),optional
